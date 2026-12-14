@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>라온 국어 놀이터</title>
+<style>
+:root{
+  --bg:#f3f6fb; --panel:#ffffff; --ink:#23293a; --ink2:#5b6478; --line:#dde3ee;
+  --con:#cfe4ff; --con-ink:#1b4f8f; --con-line:#9cc6f5;
+  --vow:#ffe1c9; --vow-ink:#9a4f10; --vow-line:#f5bd92;
+  --mint:#d6f5e6; --mint-ink:#11795a;
+  --warn:#fff6d6; --warn-ink:#8a6200; --warn-line:#f2d98a;
+  --bad:#ffe0e0; --bad-ink:#a32626;
+  --accent:#5b7cf7; --accent-d:#3f5fd6;
+  --r:14px; --sh:0 1px 0 rgba(35,41,58,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+  overscroll-behavior:none;
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none !important}
+
+/* ---------- 공통 ---------- */
+.btn{background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;border:1px solid var(--accent-d)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.mint{background:var(--mint);color:var(--mint-ink);border-color:#a9e3cb}
+.btn.warn{background:var(--warn);color:var(--warn-ink);border-color:var(--warn-line)}
+.btn.bad{background:var(--bad);color:var(--bad-ink);border-color:#f3b9b9}
+.btn.lg{padding:14px 22px;font-size:18px;border-radius:12px}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid}
+.tag.basic{background:var(--mint);color:var(--mint-ink);border-color:#a9e3cb}
+.tag.ext{background:#e7e9ff;color:#3b43a8;border-color:#c3c8f5}
+.tag.check{background:var(--warn);color:var(--warn-ink);border-color:var(--warn-line)}
+.tag.ok{background:var(--mint);color:var(--mint-ink);border-color:#a9e3cb}
+.tag.pend{background:var(--warn);color:var(--warn-ink);border-color:var(--warn-line)}
+.tag.no{background:var(--bad);color:var(--bad-ink);border-color:#f3b9b9}
+.notice{background:var(--warn);border:1px solid var(--warn-line);color:var(--warn-ink);
+  border-radius:10px;padding:10px 12px;font-size:14px}
+.notice b{font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+h1,h2,h3,h4{margin:0}
+.scroll{overflow:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- 화면 ---------- */
+.screen{display:none;height:100%}
+.screen.on{display:flex;flex-direction:column}
+
+/* 홈 */
+.home-wrap{max-width:1180px;margin:0 auto;padding:22px 18px 40px;width:100%}
+.home-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.logo{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.logo span{color:var(--accent)}
+.home-sub{color:var(--ink2);font-size:15px}
+.home-bar{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.sect-t{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:17px;font-weight:800}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mode-card{text-align:left;padding:14px;border-radius:var(--r);background:#fff;border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:6px;min-height:132px;box-shadow:var(--sh)}
+.mode-card:hover{border-color:var(--accent);background:#fbfcff}
+.mode-card .no{font-size:12px;color:var(--ink2);font-weight:700}
+.mode-card .nm{font-size:19px;font-weight:800}
+.mode-card .ds{font-size:13.5px;color:var(--ink2);flex:1}
+.mode-card .ft{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 게임 상단 */
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .nm{font-size:19px;font-weight:800}
+.chip{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:6px 10px;font-size:14px}
+.chip b{font-size:19px;font-variant-numeric:tabular-nums}
+.chip.time b{color:var(--accent)}
+.chip.time.low b{color:#d93a3a}
+.top-sp{flex:1}
+
+/* 레이아웃 */
+.body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px;min-height:0}
+.main{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+@media (max-width:1000px){ .body{grid-template-columns:1fr} .side{max-height:none} }
+
+.block-t{font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* 음절 조합판 */
+.wordpad{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;padding:12px;background:#fbfcff;
+  border:2px dashed #c3cfe8;border-radius:12px;min-height:124px}
+.syl{position:relative;width:118px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 8px 6px}
+.syl .prev{height:46px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;line-height:1}
+.syl .prev.empty{color:#c9d2e4}
+.syl .slots{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}
+.slot{min-height:40px;border:1.5px dashed #c9d4ea;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;gap:2px;background:#f8fafd;font-size:11px;color:#9aa6bd;padding:2px}
+.slot.jong{grid-column:1/3}
+.slot.target{border-color:var(--accent);background:#eef2ff;box-shadow:0 0 0 2px #dbe3ff inset}
+.slot.over{border-color:var(--mint-ink);background:#e9fbf3}
+.syl .del{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#fff;
+  border:1px solid var(--line);font-size:14px;line-height:1;color:var(--ink2)}
+.addsyl{width:118px;min-height:118px;border:2px dashed #c3cfe8;border-radius:12px;background:#fff;
+  color:var(--ink2);font-size:14px;font-weight:700}
+
+/* 타일 */
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px;min-height:66px}
+.tile{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:800;line-height:1;border:1.5px solid;user-select:none;touch-action:none;
+  transition:transform .08s,opacity .12s}
+.tile.con{background:var(--con);color:var(--con-ink);border-color:var(--con-line)}
+.tile.vow{background:var(--vow);color:var(--vow-ink);border-color:var(--vow-line)}
+.tile:hover{transform:translateY(-2px)}
+.tile.used{opacity:.26;pointer-events:none;transform:none}
+.tile.sm{width:34px;height:34px;font-size:20px;border-radius:8px}
+.tile.ghost{position:fixed;z-index:999;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.06)}
+.tile.hint{animation:pop .5s ease 2}
+@keyframes pop{50%{transform:translateY(-6px)}}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--ink2);align-items:center}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid}
+.sw.con{background:var(--con);border-color:var(--con-line)}
+.sw.vow{background:var(--vow);border-color:var(--vow-line)}
+
+/* 하단 조작 */
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-top:1px solid var(--line)}
+.acts .sp{flex:1}
+
+/* 사이드 탭 */
+.tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{flex:1;padding:8px 4px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.tabs button.on{background:var(--accent);color:#fff}
+.panel-box{flex:1;min-height:160px;overflow:auto;padding:12px}
+.rule-h{font-size:14px;font-weight:800;margin:0 0 6px}
+.rule-list{margin:0 0 10px;padding-left:20px;font-size:14px}
+.rule-list li{margin-bottom:4px}
+.players{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.prow.on{border-color:var(--accent);background:#eef2ff}
+.prow .pn{flex:1;font-weight:700}
+.prow .ps{font-weight:800;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.logrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px}
+.logrow .w{font-size:17px;font-weight:800;margin-right:6px}
+.logrow .mn{color:var(--ink2);font-size:13px;display:block;margin-top:2px}
+.logrow .bts{display:flex;gap:6px;margin-top:6px}
+.dictrow{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.dictrow b{min-width:64px;font-size:15px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:13px;font-weight:700;color:var(--ink2)}
+.field input,.field select,.field textarea{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#23293a;color:#fff;
+  padding:12px 18px;border-radius:12px;font-weight:700;z-index:600;opacity:0;transition:opacity .2s,bottom .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;bottom:100px}
+.toast.good{background:#11795a}.toast.bad{background:#a32626}.toast.warn{background:#8a6200}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(35,41,58,.45);display:flex;align-items:center;justify-content:center;
+  padding:16px;z-index:500}
+.modal.hidden{display:none}
+.sheet{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column}
+.sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet header h3{font-size:18px;font-weight:800;flex:1}
+.sheet .bd{padding:16px;overflow:auto}
+.sheet footer{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* 설정 화면 */
+.setup-wrap{max-width:980px;margin:0 auto;padding:18px;width:100%;overflow:auto}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.setup-grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+table.tb th,table.tb td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+table.tb th{background:#f6f8fc;font-size:13px}
+table.tb td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}
+.guessgrid{display:flex;gap:8px;flex-wrap:wrap}
+.gsyl{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:84px;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+.gcell{min-height:30px;border-radius:7px;background:#f3f6fb;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:var(--ink)}
+.gcell.jong{grid-column:1/3}
+.gcell.hid{color:#c2cbdd}
+.pad{display:flex;flex-wrap:wrap;gap:6px}
+.pad button{width:42px;height:42px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:800}
+.pad button.c{background:var(--con);border-color:var(--con-line);color:var(--con-ink)}
+.pad button.v{background:var(--vow);border-color:var(--vow-line);color:var(--vow-ink)}
+.pad button:disabled{opacity:.3}
+.floorword{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 6px 6px 0;background:#fff}
+.floorword .w{font-size:18px;font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- ===================== 홈 ===================== -->
+<div id="screen-home" class="screen on">
+  <div class="home-wrap scroll">
+    <div class="home-head">
+      <div>
+        <div class="logo">라온 <span>국어 놀이터</span></div>
+        <div class="home-sub">초등 5학년 국어 · 낱말 구성 원리와 어휘력을 기르는 한글 타일 게임</div>
+      </div>
+      <div class="home-bar">
+        <button class="btn ghost" id="btnHomeTiles">타일 구성 보기</button>
+        <button class="btn ghost" id="btnHomeHow">조작 방법</button>
+      </div>
+    </div>
+    <div class="notice" style="margin-top:12px">
+      <b>규칙 반영 원칙</b> · 공개 자료로 확인된 규칙만 자동으로 채점합니다.
+      확인되지 않은 규칙은 <span class="tag check">규칙 확인 필요</span> 로 표시하고 점수를 임의로 계산하지 않습니다.
+      교사용 설정에서 <b>규칙서 내용을 직접 입력</b>하면 규칙 화면에 함께 표시됩니다.
+    </div>
+
+    <div class="sect-t">기본 게임 <span class="tag basic">규칙 확인됨</span></div>
+    <div class="mode-grid" id="homeModes"></div>
+
+    <div class="sect-t">확장 게임 <span class="tag ext">확장 규칙</span></div>
+    <div class="mode-grid" id="homeModesExt"></div>
+  </div>
+</div>
+
+<!-- ===================== 설정 ===================== -->
+<div id="screen-setup" class="screen">
+  <div class="top">
+    <button class="btn ghost sm" id="btnSetupBack">← 모드 선택</button>
+    <div class="nm" id="setupTitle">게임</div>
+    <span id="setupTag"></span>
+    <div class="top-sp"></div>
+    <button class="btn lg" id="btnSetupStart">게임 시작</button>
+  </div>
+  <div class="setup-wrap">
+    <div class="setup-grid">
+      <div class="card" style="padding:14px">
+        <h3 style="font-size:16px;margin-bottom:10px">① 게임 규칙 설명</h3>
+        <div id="setupRules"></div>
+      </div>
+      <div class="card" style="padding:14px">
+        <h3 style="font-size:16px;margin-bottom:10px">② 진행 방식 설정</h3>
+        <div id="setupExtra"></div>
+        <div class="field">
+          <label>게임 인원 (1~6명)</label>
+          <input type="number" id="stPlayers" min="1" max="6" value="2">
+        </div>
+        <div class="field">
+          <label>참가자 이름 (쉼표로 구분, 비우면 1모둠·2모둠…)</label>
+          <input type="text" id="stPlayerNames" placeholder="예) 1모둠, 2모둠, 3모둠">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>제한 시간</label>
+            <select id="stTime">
+              <option value="0">제한 없음</option>
+              <option value="60">1분</option>
+              <option value="120">2분</option>
+              <option value="180" selected>3분 (기본 규칙)</option>
+              <option value="300">5분</option>
+              <option value="600">10분</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>난이도 (힌트 양)</label>
+            <select id="stDiff">
+              <option value="easy">쉬움 · 글자 수 + 첫 글자</option>
+              <option value="normal" selected>보통 · 글자 수만</option>
+              <option value="hard">어려움 · 만들 수 있는 개수만</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>주제 (비우면 자유 주제)</label>
+          <input type="text" id="stTopic" list="topicList" placeholder="예) 동물, 학교, 마음">
+          <datalist id="topicList"></datalist>
+        </div>
+        <div class="field" id="stScoreWrap">
+          <label>점수 계산 방식</label>
+          <select id="stScore"></select>
+        </div>
+        <div class="field">
+          <label>규칙서 내용 직접 입력 (선택 · 저장됨)</label>
+          <textarea id="stRuleNote" rows="4" placeholder="가지고 계신 라온 규칙서의 문장을 붙여 넣으면 게임 중 규칙 화면에 함께 표시됩니다."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 게임 ===================== -->
+<div id="screen-game" class="screen">
+  <div class="top">
+    <div class="nm" id="gName">게임</div>
+    <span id="gTag"></span>
+    <div class="chip time" id="gTimeChip">남은 시간 <b id="gTime">3:00</b></div>
+    <div class="chip" id="gTurnChip">차례 <b id="gTurnName" style="font-size:16px">-</b></div>
+    <div class="chip" id="gScoreChip">점수 <b id="gScoreVal">0</b></div>
+    <div class="top-sp"></div>
+    <button class="btn ghost sm" id="btnRulesM">규칙 보기</button>
+    <button class="btn warn sm" id="btnTeacher">교사용 설정</button>
+    <button class="btn bad sm" id="btnEnd">게임 종료</button>
+  </div>
+
+  <div class="body">
+    <div class="main">
+      <div class="card hidden" id="modeExtra" style="padding:12px"></div>
+
+      <div class="card" style="padding:12px">
+        <div class="block-t">낱말 만들기 칸
+          <span style="font-weight:600;color:var(--ink2)">· 빈칸을 누른 뒤 타일을 누르면 그 자리에 들어갑니다. 타일을 끌어다 놓아도 됩니다.</span>
+        </div>
+        <div class="wordpad" id="wordpad"></div>
+        <div id="hintLine" style="font-size:14px;color:var(--ink2);margin-top:8px"></div>
+      </div>
+
+      <div class="card" style="padding:12px">
+        <div class="block-t" id="handTitle">내 타일
+          <div class="legend" style="margin-left:auto">
+            <span><i class="sw con"></i> 자음</span>
+            <span><i class="sw vow"></i> 모음</span>
+            <span>⟳ 표시는 돌려 쓸 수 있는 타일</span>
+          </div>
+        </div>
+        <div class="tray" id="handTray"></div>
+      </div>
+
+      <div class="card hidden" id="poolBox" style="padding:12px">
+        <div class="block-t" id="poolTitle">공개 타일</div>
+        <div class="tray" id="poolTray"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="tabs" id="tabs">
+        <button data-tab="rule" class="on">규칙</button>
+        <button data-tab="player">점수</button>
+        <button data-tab="log">기록</button>
+        <button data-tab="dict">낱말</button>
+        <button data-tab="sent">문장</button>
+      </div>
+      <div class="card panel-box" id="tab-rule"></div>
+      <div class="card panel-box hidden" id="tab-player">
+        <div id="turnInfo" style="font-size:13.5px;color:var(--ink2);margin-bottom:8px"></div>
+        <div id="playerSelWrap" class="field hidden">
+          <label>지금 제출하는 사람</label>
+          <select id="curPlayerSel"></select>
+        </div>
+        <div class="players" id="playerList"></div>
+      </div>
+      <div class="card panel-box hidden" id="tab-log">
+        <div style="font-size:13px;color:var(--ink2);margin-bottom:8px">사전에 없는 낱말은 오답이 아니라 <b>교사 확인 대기</b>로 들어갑니다.</div>
+        <div id="logList"></div>
+      </div>
+      <div class="card panel-box hidden" id="tab-dict">
+        <div class="field"><label>주제별 낱말 보기</label>
+          <select id="dictTopic"></select></div>
+        <div class="field"><label>이 글자가 들어간 낱말 찾기</label>
+          <input id="dictSearch" placeholder="예) 가"></div>
+        <div id="dictList"></div>
+      </div>
+      <div class="card panel-box hidden" id="tab-sent">
+        <div style="font-size:13px;color:var(--ink2);margin-bottom:8px">인정된 낱말로 문장을 만들어 보세요. 결과 화면에 함께 정리됩니다.</div>
+        <div class="field"><label>낱말 고르기</label><select id="sentWord"></select></div>
+        <div class="field"><label>문장 쓰기</label><textarea id="sentText" rows="3" placeholder="예) 강아지가 마당에서 뛰어놀았다."></textarea></div>
+        <button class="btn sm" id="btnSentSave">문장 저장</button>
+        <div id="sentList" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acts">
+    <button class="btn lg" id="btnSubmit">낱말 제출</button>
+    <button class="btn ghost lg" id="btnReset">다시 놓기</button>
+    <button class="btn ghost lg" id="btnHint">힌트</button>
+    <button class="btn mint lg hidden" id="btnDraw">타일 3개 받기</button>
+    <button class="btn ghost lg hidden" id="btnPass">차례 넘기기</button>
+    <div class="sp"></div>
+    <button class="btn mint lg" id="btnFinish">결과 보기</button>
+  </div>
+</div>
+
+<!-- ===================== 결과 ===================== -->
+<div id="screen-result" class="screen">
+  <div class="top">
+    <div class="nm">게임 결과</div>
+    <span id="resMode" class="tag basic"></span>
+    <div class="top-sp"></div>
+    <button class="btn ghost sm" id="btnResCopy">결과 복사</button>
+    <button class="btn ghost sm" id="btnResPrint">인쇄</button>
+    <button class="btn sm" id="btnResAgain">다시 하기</button>
+    <button class="btn mint sm" id="btnResHome">모드 선택</button>
+  </div>
+  <div class="setup-wrap">
+    <div class="card" style="padding:14px;margin-bottom:12px">
+      <h3 style="font-size:16px;margin-bottom:10px">점수</h3>
+      <div id="resTable"></div>
+    </div>
+    <div class="card" style="padding:14px">
+      <h3 style="font-size:16px;margin-bottom:10px">만든 낱말과 뜻</h3>
+      <div id="resWords"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="mRules"><div class="sheet">
+  <header><h3 id="mRulesTitle">게임 규칙</h3><button class="btn ghost sm" data-close="mRules">닫기</button></header>
+  <div class="bd" id="mRulesBody"></div>
+</div></div>
+
+<div class="modal hidden" id="mTeacher"><div class="sheet">
+  <header><h3>교사용 설정</h3><button class="btn ghost sm" data-close="mTeacher">닫기</button></header>
+  <div class="bd" id="mTeacherBody"></div>
+  <footer>
+    <button class="btn bad" id="btnTRestart">게임 초기화·재시작</button>
+    <button class="btn ghost" data-close="mTeacher">확인</button>
+  </footer>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   라온 국어 놀이터 - 단일 파일 웹앱
+   [1] 유틸 / [2] 한글 조합 / [3] 사전 데이터 / [4] 타일·모드 규칙
+   [5] 게임 엔진 / [6] 화면 그리기 / [7] 조작(클릭·드래그)
+   [8] 모드별 보조 / [9] 교사용 / [10] 시작
+   ============================================================ */
+
+/* ================= [1] 유틸 ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+let _toastT = null;
+function toast(msg, kind) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast on ' + (kind || '');
+  clearTimeout(_toastT); _toastT = setTimeout(() => { t.className = 'toast ' + (kind || ''); }, 1700);
+}
+const Snd = (function () {
+  let ctx = null;
+  function tone(f, d, type, g) {
+    if (!ST.sound) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), gn = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f; gn.gain.value = g || 0.05;
+      o.connect(gn); gn.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d);
+    } catch (e) { }
+  }
+  return {
+    place: () => tone(660, .06), back: () => tone(360, .06),
+    ok: () => { tone(740, .08); setTimeout(() => tone(988, .12), 85); },
+    no: () => tone(190, .16, 'square', .04),
+    end: () => { tone(523, .12); setTimeout(() => tone(392, .2), 130); },
+    tick: () => tone(880, .04, 'sine', .025)
+  };
+})();
+
+/* ================= [2] 한글 조합 ================= */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+/* 같은 칸에 겹쳐 놓으면 만들어지는 글자 */
+const MERGE = {
+  'ㄱㄱ': 'ㄲ', 'ㄷㄷ': 'ㄸ', 'ㅂㅂ': 'ㅃ', 'ㅅㅅ': 'ㅆ', 'ㅈㅈ': 'ㅉ',
+  'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ',
+  'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ',
+  'ㅏㅣ': 'ㅐ', 'ㅑㅣ': 'ㅒ', 'ㅓㅣ': 'ㅔ', 'ㅕㅣ': 'ㅖ',
+  'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅘㅣ': 'ㅙ', 'ㅗㅣ': 'ㅚ',
+  'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅝㅣ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ'
+};
+/* 겹글자 -> 기본 자모 (타일 몇 개가 필요한지 계산) */
+const SPLIT = {
+  'ㄲ': 'ㄱㄱ', 'ㄸ': 'ㄷㄷ', 'ㅃ': 'ㅂㅂ', 'ㅆ': 'ㅅㅅ', 'ㅉ': 'ㅈㅈ',
+  'ㄳ': 'ㄱㅅ', 'ㄵ': 'ㄴㅈ', 'ㄶ': 'ㄴㅎ', 'ㄺ': 'ㄹㄱ', 'ㄻ': 'ㄹㅁ', 'ㄼ': 'ㄹㅂ',
+  'ㄽ': 'ㄹㅅ', 'ㄾ': 'ㄹㅌ', 'ㄿ': 'ㄹㅍ', 'ㅀ': 'ㄹㅎ', 'ㅄ': 'ㅂㅅ',
+  'ㅐ': 'ㅏㅣ', 'ㅒ': 'ㅑㅣ', 'ㅔ': 'ㅓㅣ', 'ㅖ': 'ㅕㅣ',
+  'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅏㅣ', 'ㅚ': 'ㅗㅣ',
+  'ㅝ': 'ㅜㅓ', 'ㅞ': 'ㅜㅓㅣ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ'
+};
+/* 타일 돌려 쓰기 (확인된 규칙: ㄱ·ㄴ 회전, ㅣ->ㅡ, ㅏ->ㅓㅗㅜ, ㅑ->ㅕㅛㅠ) */
+const ROT = { 'ㄱ': ['ㄱ', 'ㄴ'], 'ㄴ': ['ㄴ', 'ㄱ'], 'ㅏ': ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ'], 'ㅑ': ['ㅑ', 'ㅕ', 'ㅛ', 'ㅠ'], 'ㅣ': ['ㅣ', 'ㅡ'] };
+const CON_BASE = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const VOW_BASE = ['ㅏ', 'ㅑ', 'ㅓ', 'ㅕ', 'ㅗ', 'ㅛ', 'ㅜ', 'ㅠ', 'ㅡ', 'ㅣ'];
+/* 어떤 글자를 만들 때 쓸 수 있는 "타일 기준 글자" (회전 고려) */
+const CANON = (function () {
+  const m = {};
+  CON_BASE.concat(VOW_BASE).forEach(c => { m[c] = [c]; });
+  for (const k in ROT) ROT[k].forEach(f => { m[f] = (m[f] || []).concat([k]); });
+  for (const k in m) m[k] = Array.from(new Set(m[k]));
+  return m;
+})();
+function isCon(c) { return CHO.indexOf(c) >= 0 || JONG.indexOf(c) > 0; }
+function isVow(c) { return JUNG.indexOf(c) >= 0; }
+function compose(cho, jung, jong) {
+  const ci = CHO.indexOf(cho), vi = JUNG.indexOf(jung);
+  if (ci < 0 || vi < 0) return null;
+  const ji = jong ? JONG.indexOf(jong) : 0;
+  if (ji < 0) return null;
+  return String.fromCharCode(0xAC00 + (ci * 21 + vi) * 28 + ji);
+}
+function decompose(ch) {
+  const c = ch.charCodeAt(0) - 0xAC00;
+  if (c < 0 || c > 11171) return null;
+  return { cho: CHO[Math.floor(c / 588)], jung: JUNG[Math.floor((c % 588) / 28)], jong: JONG[c % 28] };
+}
+/* 칸에 겹쳐 놓은 글자들을 하나로 합치기 */
+function mergeFaces(faces) {
+  if (!faces.length) return '';
+  let cur = faces[0];
+  for (let i = 1; i < faces.length; i++) {
+    const n = MERGE[cur + faces[i]];
+    if (!n) return null;
+    cur = n;
+  }
+  return cur;
+}
+/* 낱말 -> 필요한 기본 자모 목록 */
+function wordToBasic(word) {
+  const out = [];
+  for (const ch of word) {
+    const d = decompose(ch);
+    if (!d) return null;
+    [d.cho, d.jung, d.jong].forEach(p => {
+      if (!p) return;
+      const s = SPLIT[p] || p;
+      for (const b of s) out.push(b);
+    });
+  }
+  return out;
+}
+
+/* ================= [3] 사전 데이터 ================= */
+/* 뜻이 있는 낱말: [낱말, 주제, 뜻] */
+const DICT_RAW = [["강아지", "동물", "개의 새끼"], ["고양이", "동물", "야옹 소리를 내며 쥐를 잘 잡는 집짐승"], ["토끼", "동물", "귀가 길고 뒷다리가 발달한 동물"], ["사자", "동물", "갈기가 있는 큰 고양잇과 동물"], ["호랑이", "동물", "누런 몸에 검은 줄무늬가 있는 맹수"], ["코끼리", "동물", "코가 길고 몸집이 가장 큰 땅 동물"], ["기린", "동물", "목이 매우 긴 초식 동물"], ["원숭이", "동물", "사람과 비슷하게 손을 쓰는 동물"], ["다람쥐", "동물", "도토리를 좋아하는 작은 동물"], ["개구리", "동물", "물과 땅에서 모두 사는 양서류"], ["참새", "동물", "사람 사는 곳 가까이 사는 작은 새"], ["제비", "동물", "봄에 찾아오는 꼬리가 갈라진 새"], ["까치", "동물", "검고 흰 깃털을 가진 새"], ["비둘기", "동물", "공원에서 흔히 보는 회색 새"], ["병아리", "동물", "닭의 새끼"], ["송아지", "동물", "소의 새끼"], ["망아지", "동물", "말의 새끼"], ["돼지", "동물", "코가 납작하고 살이 많은 집짐승"], ["염소", "동물", "뿔이 있고 수염이 난 집짐승"], ["거미", "동물", "줄을 쳐서 먹이를 잡는 벌레"], ["잠자리", "동물", "긴 몸과 투명한 날개를 가진 벌레"], ["나비", "동물", "꽃을 찾아다니는 날개가 넓은 벌레"], ["달팽이", "동물", "껍데기를 지고 느리게 기는 동물"], ["지렁이", "동물", "흙 속에 사는 가늘고 긴 동물"], ["고래", "동물", "바다에 사는 가장 큰 동물"], ["상어", "동물", "이가 날카로운 바다 물고기"], ["오징어", "동물", "다리가 열 개인 바다 동물"], ["문어", "동물", "다리가 여덟 개인 바다 동물"], ["새우", "동물", "등이 굽은 작은 바다 동물"], ["조개", "동물", "두 짝 껍데기를 가진 바다 동물"], ["여우", "동물", "꾀가 많다고 이야기되는 짐승"], ["사슴", "동물", "뿔이 가지처럼 자라는 초식 동물"], ["하마", "동물", "강에 사는 몸이 큰 동물"], ["악어", "동물", "입이 크고 비늘이 있는 물가 동물"], ["펭귄", "동물", "남극에 사는 날지 못하는 새"], ["부엉이", "동물", "밤에 활동하는 눈이 큰 새"], ["닭", "동물", "알을 낳고 새벽에 우는 집짐승"], ["소", "동물", "논밭 일을 돕고 젖을 주는 집짐승"], ["말", "동물", "빨리 달리는 큰 집짐승"], ["나무", "식물", "줄기가 굵고 오래 사는 식물"], ["꽃", "식물", "씨를 맺기 위해 피는 식물의 한 부분"], ["뿌리", "식물", "땅속에서 물을 빨아올리는 부분"], ["줄기", "식물", "잎과 뿌리를 이어 주는 부분"], ["열매", "식물", "꽃이 진 뒤에 맺히는 것"], ["씨앗", "식물", "새 식물이 되는 작은 알"], ["소나무", "식물", "바늘 모양 잎이 늘 푸른 나무"], ["단풍", "식물", "가을에 붉거나 노랗게 물든 잎"], ["민들레", "식물", "씨가 바람에 날아가는 노란 꽃"], ["해바라기", "식물", "해를 따라 도는 큰 노란 꽃"], ["진달래", "식물", "봄에 분홍빛으로 피는 꽃"], ["대나무", "식물", "속이 비고 마디가 있는 나무"], ["버섯", "식물", "그늘에서 자라는 균류"], ["새싹", "식물", "갓 돋아난 어린 싹"], ["보리", "식물", "가루를 내어 먹는 곡식"], ["밥", "음식", "쌀 등을 익혀 만든 끼니 음식"], ["국", "음식", "건더기와 국물이 있는 음식"], ["김치", "음식", "배추를 절여 양념한 반찬"], ["떡", "음식", "곡식 가루를 쪄서 만든 음식"], ["과자", "음식", "밀가루나 설탕으로 만든 군것질거리"], ["우유", "음식", "소의 젖"], ["사과", "음식", "붉고 둥근 과일"], ["포도", "음식", "알이 송이로 달린 과일"], ["수박", "음식", "속이 붉고 큰 여름 과일"], ["딸기", "음식", "붉고 알알이 씨가 박힌 과일"], ["바나나", "음식", "껍질이 노란 길쭉한 과일"], ["감자", "음식", "땅속에서 자라는 알뿌리 채소"], ["고구마", "음식", "달고 노란 알뿌리 채소"], ["당근", "음식", "주황색 긴 뿌리 채소"], ["양파", "음식", "껍질이 겹겹인 둥근 채소"], ["오이", "음식", "길고 푸른 물이 많은 채소"], ["호박", "음식", "둥글고 노란 열매 채소"], ["두부", "음식", "콩으로 만든 부드러운 음식"], ["미역", "음식", "국을 끓여 먹는 바닷말"], ["김밥", "음식", "밥과 반찬을 김에 싼 음식"], ["만두", "음식", "소를 넣어 빚어 찐 음식"], ["비빔밥", "음식", "여러 나물을 밥에 비벼 먹는 음식"], ["불고기", "음식", "양념한 고기를 구운 음식"], ["설탕", "음식", "단맛을 내는 조미료"], ["소금", "음식", "짠맛을 내는 조미료"], ["고기", "음식", "먹을 수 있는 짐승의 살"], ["생선", "음식", "먹기 위한 물고기"], ["학교", "학교", "학생이 모여 배우는 곳"], ["교실", "학교", "수업을 하는 방"], ["학생", "학교", "배우는 사람"], ["친구", "학교", "가깝게 사귀는 사람"], ["공부", "학교", "배우고 익히는 일"], ["숙제", "학교", "집에서 해 오는 과제"], ["시험", "학교", "배운 것을 확인하는 일"], ["공책", "학교", "글을 적는 책"], ["연필", "학교", "흑연으로 글씨를 쓰는 도구"], ["지우개", "학교", "쓴 것을 지우는 도구"], ["가위", "학교", "종이를 자르는 도구"], ["칠판", "학교", "글씨를 써 보이는 판"], ["운동장", "학교", "뛰놀고 운동하는 넓은 땅"], ["도서관", "학교", "책을 모아 두고 읽는 곳"], ["급식", "학교", "학교에서 주는 끼니"], ["수업", "학교", "가르치고 배우는 시간"], ["발표", "학교", "여러 사람 앞에서 말하는 일"], ["모둠", "학교", "함께 활동하는 작은 모임"], ["국어", "학교", "우리말과 글을 배우는 과목"], ["수학", "학교", "수와 모양을 배우는 과목"], ["과학", "학교", "자연의 원리를 배우는 과목"], ["사회", "학교", "사람들이 사는 모습을 배우는 과목"], ["음악", "학교", "소리로 마음을 나타내는 예술"], ["미술", "학교", "그림과 조형으로 나타내는 예술"], ["체육", "학교", "몸을 튼튼히 하는 활동"], ["책", "학교", "글을 묶어 만든 물건"], ["하늘", "자연", "땅 위로 끝없이 펼쳐진 공간"], ["바다", "자연", "짠물이 넓게 모인 곳"], ["강", "자연", "넓고 길게 흐르는 물"], ["산", "자연", "땅이 높이 솟은 곳"], ["섬", "자연", "물에 둘러싸인 땅"], ["모래", "자연", "아주 잘게 부서진 돌"], ["흙", "자연", "식물이 자라는 땅의 겉면"], ["바람", "자연", "공기가 움직이는 것"], ["구름", "자연", "하늘에 떠 있는 물방울 덩이"], ["안개", "자연", "땅 가까이 끼는 아주 작은 물방울"], ["무지개", "자연", "비 뒤에 생기는 일곱 빛깔 띠"], ["번개", "자연", "구름 사이에서 번쩍이는 빛"], ["천둥", "자연", "번개와 함께 울리는 큰 소리"], ["이슬", "자연", "밤새 풀잎에 맺힌 물방울"], ["서리", "자연", "찬 날 땅에 얼어붙은 물기"], ["태양", "자연", "빛과 열을 주는 별"], ["지구", "자연", "우리가 사는 행성"], ["우주", "자연", "모든 별과 공간을 아우르는 곳"], ["봄", "자연", "꽃이 피는 따뜻한 계절"], ["여름", "자연", "가장 더운 계절"], ["가을", "자연", "열매가 익는 서늘한 계절"], ["겨울", "자연", "눈이 오는 추운 계절"], ["바위", "자연", "크고 단단한 돌"], ["머리", "몸", "목 위에 있는 몸의 윗부분"], ["얼굴", "몸", "눈·코·입이 있는 앞쪽"], ["이마", "몸", "눈썹 위의 넓은 부분"], ["어깨", "몸", "목과 팔이 이어지는 부분"], ["손가락", "몸", "손끝에 달린 다섯 가락"], ["무릎", "몸", "다리가 굽는 관절"], ["가슴", "몸", "목 아래 배 위의 앞부분"], ["심장", "몸", "피를 돌게 하는 기관"], ["눈", "몸", "보는 일을 하는 기관"], ["아버지", "사람", "자기를 낳아 준 남자 어버이"], ["어머니", "사람", "자기를 낳아 준 여자 어버이"], ["할머니", "사람", "아버지나 어머니의 어머니"], ["할아버지", "사람", "아버지나 어머니의 아버지"], ["동생", "사람", "나이가 어린 형제"], ["가족", "사람", "함께 사는 친족"], ["이웃", "사람", "가까이 사는 사람"], ["어린이", "사람", "나이가 어린 사람"], ["선생님", "사람", "가르치는 사람"], ["집", "물건", "사람이 사는 건물"], ["창문", "물건", "빛과 바람이 드는 틈"], ["지붕", "물건", "집의 맨 위를 덮은 것"], ["마당", "물건", "집 앞의 넓은 땅"], ["부엌", "물건", "음식을 만드는 곳"], ["거울", "물건", "모습을 비추어 보는 물건"], ["시계", "물건", "때를 알려 주는 물건"], ["의자", "물건", "앉기 위한 가구"], ["책상", "물건", "앉아 일을 보는 가구"], ["이불", "물건", "잘 때 덮는 물건"], ["베개", "물건", "누울 때 머리에 베는 물건"], ["수건", "물건", "물기를 닦는 천"], ["그릇", "물건", "음식을 담는 물건"], ["숟가락", "물건", "밥을 떠먹는 도구"], ["젓가락", "물건", "음식을 집어 먹는 두 짝 도구"], ["냉장고", "물건", "음식을 차게 보관하는 기계"], ["자동차", "물건", "바퀴로 달리는 탈것"], ["자전거", "물건", "발로 밟아 가는 두 바퀴 탈것"], ["기차", "물건", "철길 위를 달리는 탈것"], ["비행기", "물건", "하늘을 나는 탈것"], ["우산", "물건", "비를 막는 물건"], ["신발", "물건", "발에 신는 물건"], ["모자", "물건", "머리에 쓰는 물건"], ["양말", "물건", "발에 신는 천"], ["가방", "물건", "물건을 넣어 드는 것"], ["열쇠", "물건", "잠긴 것을 여는 물건"], ["사진", "물건", "빛으로 담아낸 모습"], ["그림", "물건", "선과 색으로 나타낸 것"], ["편지", "물건", "소식을 적어 보내는 글"], ["지도", "물건", "땅의 모습을 줄여 그린 그림"], ["달력", "물건", "날짜를 적어 놓은 것"], ["기쁨", "마음", "즐겁고 흐뭇한 마음"], ["슬픔", "마음", "가슴이 아프고 눈물 나는 마음"], ["사랑", "마음", "아끼고 소중히 여기는 마음"], ["걱정", "마음", "잘못될까 불안해하는 마음"], ["용기", "마음", "두려움을 이기는 굳센 마음"], ["희망", "마음", "잘되기를 바라는 마음"], ["정성", "마음", "온 마음을 다하는 태도"], ["믿음", "마음", "의심하지 않고 받아들이는 마음"], ["보람", "마음", "한 일에서 얻는 뿌듯함"], ["즐거움", "마음", "흐뭇하고 유쾌한 느낌"], ["외로움", "마음", "혼자인 듯 쓸쓸한 마음"], ["꿈", "마음", "이루고 싶은 바람"], ["노래", "활동", "가락에 말을 붙여 부르는 것"], ["달리기", "활동", "빨리 뛰는 운동"], ["읽기", "활동", "글을 소리 내거나 눈으로 보는 일"], ["쓰기", "활동", "글자를 적는 일"], ["듣기", "활동", "소리를 귀로 받아들이는 일"], ["생각", "활동", "머리로 헤아리는 일"], ["웃음", "활동", "기뻐서 소리 내거나 표정 짓는 것"], ["놀이", "활동", "재미로 하는 활동"], ["운동", "활동", "몸을 움직여 튼튼히 하는 일"], ["여행", "활동", "다른 곳에 다니러 가는 일"], ["청소", "활동", "더러운 것을 깨끗이 하는 일"], ["요리", "활동", "음식을 만드는 일"], ["인사", "활동", "만나거나 헤어질 때 하는 예"], ["약속", "활동", "미리 정해 두는 일"], ["질문", "활동", "모르는 것을 묻는 일"], ["대답", "활동", "물음에 답하는 말"], ["이야기", "활동", "있었던 일을 전하는 말"], ["낱말", "국어", "뜻을 가진 가장 작은 말의 단위"], ["문장", "국어", "생각을 하나로 나타낸 말의 단위"], ["글자", "국어", "말을 적는 기호"], ["소리", "국어", "귀로 들을 수 있는 떨림"], ["목소리", "국어", "사람이 내는 소리"], ["한글", "국어", "우리나라의 글자"], ["자음", "국어", "목이나 입에서 막혀 나는 소리"], ["모음", "국어", "막힘 없이 울려 나는 소리"], ["받침", "국어", "글자 아래에 붙는 자음"], ["제목", "국어", "글의 이름"], ["까닭", "국어", "어떤 일이 일어난 이유"], ["나라", "사회", "사람들이 모여 사는 큰 집단"], ["마을", "사회", "사람들이 모여 사는 곳"], ["시장", "사회", "물건을 사고파는 곳"], ["병원", "사회", "아픈 사람을 치료하는 곳"], ["은행", "사회", "돈을 맡기고 빌리는 곳"], ["공원", "사회", "쉬고 놀 수 있는 넓은 땅"], ["경찰", "사회", "질서를 지키는 일을 하는 사람"], ["의사", "사회", "병을 치료하는 사람"], ["농부", "사회", "농사를 짓는 사람"], ["어부", "사회", "물고기를 잡는 사람"], ["기자", "사회", "소식을 알리는 사람"], ["화가", "사회", "그림을 그리는 사람"], ["가수", "사회", "노래를 부르는 사람"], ["아침", "시간", "날이 밝은 뒤 이른 때"], ["점심", "시간", "낮에 먹는 끼니, 또는 그때"], ["저녁", "시간", "해가 질 무렵"], ["오늘", "시간", "지금 지나가는 이날"], ["내일", "시간", "오늘의 다음 날"], ["어제", "시간", "오늘의 하루 전날"], ["주말", "시간", "한 주의 끝 무렵"], ["방학", "시간", "학교가 쉬는 기간"], ["하루", "시간", "아침부터 밤까지의 한 날"], ["시간", "시간", "때의 흐름"]];
+const EXTRA_WORDS = ["가방끈", "가지", "간장", "감", "강물", "개", "거북", "겨울밤", "고드름", "곰", "구두", "국수", "그네", "글", "기름", "김", "꼬리", "꽃밭", "나물", "나이", "냄비", "노을", "논", "눈물", "다리", "담", "도장", "돌", "동네", "들", "등대", "땅", "떡국", "뜰", "마늘", "마루", "머루", "먼지", "모래밭", "목장", "몸", "무", "문", "물고기", "미소", "바늘", "박", "발", "밤", "방", "배추", "버들", "벌", "별빛", "보름달", "볼", "부채", "북", "불", "비누", "빗", "뽕", "사다리", "산길", "살", "상자", "새", "샘", "서울", "손", "솔", "수레", "숲", "시내", "실", "아기", "아침밥", "안경", "알", "앞", "약", "양", "얼음", "엄마", "오리", "옷", "우물", "울타리", "이슬비", "잎새", "자리", "장갑", "저울", "종", "주먹", "죽", "지팡이", "차", "참기름", "창", "초", "추위", "치마", "칼", "코", "콩", "키", "탑", "태극기", "토란", "파", "팔", "팽이", "풀밭", "피", "하루살이", "학", "한복", "해", "허리", "호수", "혼자", "활", "흙길", "힘", "가마", "겨레", "구슬", "그늘", "기와", "길", "꿀", "나루", "노루", "논밭", "단지", "담장", "등불", "마을길", "모시"];
+const DICT = {};
+DICT_RAW.forEach(r => { DICT[r[0]] = { t: r[1], m: r[2] }; });
+EXTRA_WORDS.forEach(w => { if (!DICT[w]) DICT[w] = { t: '', m: '' }; });
+const TOPICS = Array.from(new Set(DICT_RAW.map(r => r[1])));
+const SESSION_OK = {};              /* 교사가 인정한 낱말 */
+function dictHas(w) { return !!DICT[w] || !!SESSION_OK[w]; }
+function dictMean(w) { return (DICT[w] && DICT[w].m) || ''; }
+function wordsByTopic(t) { return DICT_RAW.filter(r => r[1] === t).map(r => [r[0], r[2]]); }
+function wordsContaining(s) {
+  if (!s) return [];
+  return Object.keys(DICT).filter(w => w.indexOf(s) >= 0).slice(0, 60);
+}
+</script>
+
+<script>
+"use strict";
+/* ================= [4] 타일 구성 · 모드 규칙 ================= */
+/* 글자별 낱개 수는 공개 자료로 확인되지 않아 교사용 설정에서 수정할 수 있습니다. (확인 필요) */
+const DIST_DEFAULT = {
+  con: { 'ㄱ': 6, 'ㄴ': 5, 'ㄷ': 3, 'ㄹ': 5, 'ㅁ': 3, 'ㅂ': 2, 'ㅅ': 4, 'ㅇ': 7, 'ㅈ': 3, 'ㅊ': 1, 'ㅋ': 1, 'ㅌ': 1, 'ㅍ': 1, 'ㅎ': 2 },
+  vow: { 'ㅏ': 8, 'ㅑ': 1, 'ㅓ': 4, 'ㅕ': 2, 'ㅗ': 4, 'ㅛ': 1, 'ㅜ': 4, 'ㅠ': 1, 'ㅡ': 4, 'ㅣ': 7 }
+};
+const SCORE_OPTS = [
+  { v: 'cross', label: '가로세로 점수 (1·3·6·10·15·21·28점)' },
+  { v: 'tiles', label: '사용한 타일 1개당 1점' },
+  { v: 'len', label: '글자 수만큼 점수' },
+  { v: 'manual', label: '자동 채점 안 함 · 교사가 직접 부여' }
+];
+const CROSS_PTS = [0, 1, 3, 6, 10, 15, 21, 28];
+
+const MODES = {
+  basic: {
+    no: 1, key: 'basic', group: '기본', name: '라온 기본 게임', sub: '가로세로 · 낱말 많이 만들기',
+    status: 'ok',
+    desc: '자음 11개·모음 9개를 받아 3분 동안 낱말을 만듭니다. 글자 수가 많을수록 점수가 큽니다.',
+    variants: [
+      { v: 'cross', label: '가로세로 게임 (확인된 규칙)' },
+      { v: 'high', label: '높은 수 게임 (확인된 규칙)' }
+    ],
+    ok: [
+      '타일을 섞어 각자 자음 11개, 모음 9개(모두 20개)를 가져갑니다.',
+      '3분 동안 가진 타일로 낱말을 만듭니다.',
+      '점수: 1글자 1점, 2글자 3점, 3글자 6점, 4글자 10점, 5글자 15점, 6글자 21점, 7글자 28점.',
+      '받은 타일 20개를 모두 쓰면 10점을 더 받습니다.',
+      'ㄱ·ㄴ 타일은 돌려 쓸 수 있고, ㅣ는 ㅡ로, ㅏ는 ㅓ·ㅗ·ㅜ로, ㅑ는 ㅕ·ㅛ·ㅠ로 바꿔 쓸 수 있습니다.',
+      '점수가 가장 높은 사람이 이깁니다.'
+    ],
+    check: [
+      '8글자 이상 낱말의 점수 (이 웹앱은 28점으로 처리하고 표시합니다)',
+      '실제 보드의 가로·세로 격자 배치 판정 (이 웹앱은 낱말 제작·판정·점수만 담당합니다)',
+      '글자별 타일 낱개 수'
+    ],
+    deal: { con: 11, vow: 9 }, time: 180, score: 'cross', bonusAll: 10, turnBased: false, minLen: 1
+  },
+  high: {
+    no: 1, key: 'high', group: '기본', name: '라온 기본 게임 · 높은 수', sub: '필요한 타일 개수를 외치고 만들기',
+    status: 'ok', hidden: true,
+    desc: '공개된 자음 14개·모음 10개를 보고, 만들 낱말에 필요한 타일 개수를 외친 뒤 큰 수를 부른 사람부터 만듭니다.',
+    ok: [
+      '자음 14개와 모음 10개를 무작위로 펼칩니다.',
+      '약 3분 동안 눈으로만 보고 만들 낱말을 생각합니다.',
+      '필요한 자음·모음 타일의 합계 개수만 외치고, 낱말은 말하지 않습니다.',
+      '시간이 끝나면 가장 큰 수를 외친 사람부터 실제로 타일을 골라 낱말을 만듭니다.',
+      '만들지 못하면 다음으로 큰 수를 외친 사람이 시도합니다.',
+      '성공하면 사용한 타일을 가져가고 타일 1개당 1점입니다. 먼저 25점을 얻으면 승리합니다.'
+    ],
+    check: ['빈 자리에 타일을 다시 채우는 시점'],
+    pool: { con: 14, vow: 10 }, time: 180, score: 'tiles', turnBased: true, declare: true, target: 25, minLen: 1
+  },
+  mystery: {
+    no: 2, key: 'mystery', group: '확장', name: '라온 추리', sub: '감춘 낱말을 자음·모음으로 추리',
+    status: 'check',
+    desc: '출제자가 낱말을 감추고, 나머지 사람이 자음·모음을 하나씩 말해 낱말을 추리합니다.',
+    ok: [],
+    check: [
+      '라온 추리의 정식 진행 순서와 점수 방식이 공개 자료로 확인되지 않았습니다.',
+      '아래 보조 진행판은 규칙서가 확인될 때까지 쓰는 임시 도구이며, 점수는 자동으로 계산하지 않습니다.',
+      '규칙서 내용을 교사용 설정에 입력하면 이 화면에 함께 표시됩니다.'
+    ],
+    noPad: true, guess: true, time: 0, score: 'manual', turnBased: true, missLimit: 8
+  },
+  link: {
+    no: 3, key: 'link', group: '확장', name: '라온 연결', sub: '앞 낱말과 이어서 새 낱말 만들기',
+    status: 'part',
+    desc: '앞 사람이 만든 낱말에 이어지도록 새 낱말을 만듭니다. 손에 든 타일을 먼저 모두 쓰면 승리합니다.',
+    ok: ['타일을 가로·세로로 맞대어 낱말을 이어 붙이는 방식입니다.'],
+    check: [
+      '이어 붙이는 조건(앞 낱말의 글자 포함 / 끝말잇기 등)과 점수 방식이 확인되지 않았습니다.',
+      '아래 "이어 붙이는 조건"에서 교사가 직접 고른 조건으로만 판정합니다.',
+      '처음 나눠 주는 타일 수(기본값 자음 10·모음 8)도 확인 필요입니다.'
+    ],
+    deal: { con: 10, vow: 8 }, time: 0, score: 'manual', turnBased: true, drawOnPass: 3, winEmptyHand: true, minLen: 2,
+    linkOpts: [
+      { v: 'contain', label: '앞 낱말의 글자 하나를 넣기' },
+      { v: 'last', label: '끝말잇기 (앞 낱말의 끝 글자로 시작)' },
+      { v: 'free', label: '조건 없이 자유롭게' }
+    ]
+  },
+  rebuild: {
+    no: 4, key: 'rebuild', group: '확장', name: '라온 재구성', sub: '제시된 낱말을 풀어 새 낱말 만들기',
+    status: 'check',
+    desc: '제시된 낱말을 자음·모음으로 풀어서, 그 타일만 가지고 다른 낱말을 만듭니다.',
+    ok: [],
+    check: [
+      '라온 재구성의 턴 진행·타일 사용 조건·점수가 공개 자료로 확인되지 않았습니다.',
+      '아래 보조 진행판은 임시 도구이며 점수는 교사가 직접 부여합니다.',
+      '같은 타일을 다시 쓸 수 있는지 여부도 확인 필요입니다. (현재는 한 낱말을 낼 때마다 타일이 모두 돌아옵니다)'
+    ],
+    sourceWord: true, reuseTiles: true, time: 0, score: 'manual', turnBased: false, minLen: 2
+  },
+  recombine: {
+    no: 5, key: 'recombine', group: '확장', name: '라온 재결합', sub: '바닥 낱말을 해체해 새 낱말로',
+    status: 'part',
+    desc: '바닥에 놓인 낱말을 해체하고 내 타일을 보태어 새 낱말을 만듭니다. 내 타일을 먼저 다 쓰면 승리합니다.',
+    ok: [
+      '이미 놓인 낱말을 해체하고, 내 타일을 보태어 타일을 다시 조합해 새 낱말을 만듭니다.',
+      '해체한 낱말을 그대로 다시 만드는 것은 인정하지 않습니다.',
+      '자기 타일을 먼저 모두 사용한 사람이 승리합니다.'
+    ],
+    check: ['처음 나눠 주는 타일 수(기본값 자음 10·모음 8)와 점수 방식은 확인 필요입니다.'],
+    deal: { con: 10, vow: 8 }, floor: true, time: 0, score: 'manual', turnBased: true, winEmptyHand: true, minLen: 2
+  },
+  dictation: {
+    no: 6, key: 'dictation', group: '확장', name: '라온 받아쓰기', sub: '들은 낱말을 타일로 만들기',
+    status: 'check',
+    desc: '교사가 낱말을 불러 주면 학생이 자음·모음 타일로 그 낱말을 만듭니다.',
+    ok: [],
+    check: [
+      '라온 받아쓰기의 정식 진행과 점수 방식이 공개 자료로 확인되지 않았습니다.',
+      '아래 보조 진행판은 임시 도구입니다. 교사가 입력한 낱말과 똑같이 만들었는지만 판정합니다.',
+      '점수는 자동으로 계산하지 않습니다.'
+    ],
+    palette: true, dictate: true, time: 0, score: 'manual', turnBased: false, minLen: 1
+  },
+  line: {
+    no: 7, key: 'line', group: '확장', name: '라온 일직선', sub: '규칙 확인 필요',
+    status: 'check',
+    desc: '공개 자료에서 규칙이 확인되지 않았습니다. 교사가 규칙을 입력해 수동으로 진행하는 보조판을 제공합니다.',
+    ok: [],
+    check: [
+      '라온 일직선의 규칙이 공개 자료에서 전혀 확인되지 않았습니다.',
+      '규칙을 임의로 만들지 않았습니다. 아래 보조판은 타일 조합·낱말 기록·점수 입력만 돕습니다.',
+      '교사용 설정의 "규칙서 내용 직접 입력"에 규칙을 넣으면 이 화면에 표시됩니다.'
+    ],
+    palette: true, time: 0, score: 'manual', turnBased: false, minLen: 1
+  },
+  katch: {
+    no: 8, key: 'katch', group: '확장', name: '라온 잡기', sub: '규칙 확인 필요',
+    status: 'check',
+    desc: '공개 자료에서 규칙이 확인되지 않았습니다. 교사가 규칙을 입력해 수동으로 진행하는 보조판을 제공합니다.',
+    ok: [],
+    check: [
+      '라온 잡기의 규칙이 공개 자료에서 전혀 확인되지 않았습니다.',
+      '규칙을 임의로 만들지 않았습니다. 아래 보조판은 타일 조합·낱말 기록·점수 입력만 돕습니다.',
+      '교사용 설정의 "규칙서 내용 직접 입력"에 규칙을 넣으면 이 화면에 표시됩니다.'
+    ],
+    palette: true, time: 0, score: 'manual', turnBased: false, minLen: 1
+  },
+  sentence: {
+    no: 9, key: 'sentence', group: '확장', name: '라온 문장', sub: '규칙 확인 필요 · 문장 만들기 도구',
+    status: 'check',
+    desc: '공개 자료에서 규칙이 확인되지 않았습니다. 낱말을 만들고 그 낱말로 문장을 쓰는 활동 도구를 제공합니다.',
+    ok: [],
+    check: [
+      '라온 문장의 정식 규칙이 공개 자료에서 확인되지 않았습니다.',
+      '규칙을 임의로 만들지 않았습니다. 낱말 만들기 + 문장 쓰기(오른쪽 문장 탭) 활동으로만 쓸 수 있습니다.',
+      '점수는 교사가 직접 부여합니다.'
+    ],
+    palette: true, time: 0, score: 'manual', turnBased: false, minLen: 1, sentenceFocus: true
+  }
+};
+const MODE_ORDER = ['basic', 'mystery', 'link', 'rebuild', 'recombine', 'dictation', 'line', 'katch', 'sentence'];
+const STATUS_TAG = { ok: '<span class="tag basic">규칙 확인됨</span>', part: '<span class="tag check">일부 규칙 확인 필요</span>', check: '<span class="tag check">규칙 확인 필요</span>' };
+</script>
+
+<style>
+.tilewrap{position:relative;display:inline-block}
+.rot{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#fff;
+  border:1px solid var(--line);font-size:12px;line-height:1;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.rot:hover{border-color:var(--accent);color:var(--accent)}
+.slotlab{font-size:11px;color:#9aa6bd}
+.exrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.exrow .lb{font-size:13px;font-weight:700;color:var(--ink2)}
+.bigword{font-size:30px;font-weight:800;letter-spacing:2px}
+.declare{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.declare input{width:58px;padding:5px;border:1px solid var(--line);border-radius:7px;text-align:center}
+</style>
+<script>
+"use strict";
+/* ================= [5] 상태 · 타일 ================= */
+const ST = { sound: true, note: '', dist: JSON.parse(JSON.stringify(DIST_DEFAULT)) };
+function loadST() {
+  try { const r = localStorage.getItem('raon.st.v1'); if (r) Object.assign(ST, JSON.parse(r)); } catch (e) { }
+  if (!ST.dist || !ST.dist.con || !ST.dist.vow) ST.dist = JSON.parse(JSON.stringify(DIST_DEFAULT));
+}
+function saveST() { try { localStorage.setItem('raon.st.v1', JSON.stringify(ST)); } catch (e) { } }
+
+/* 돌려 쓰기 묶음(확인된 규칙) (확인된 규칙) */
+const ROT_GROUPS = [['ㄱ', 'ㄴ'], ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ'], ['ㅑ', 'ㅕ', 'ㅛ', 'ㅠ'], ['ㅣ', 'ㅡ']];
+const FACE_OF = {}, BASES_FOR = {};
+ROT_GROUPS.forEach(g => g.forEach(c => { FACE_OF[c] = g; }));
+CON_BASE.concat(VOW_BASE).forEach(c => { if (!FACE_OF[c]) FACE_OF[c] = [c]; });
+Object.keys(FACE_OF).forEach(b => FACE_OF[b].forEach(f => { (BASES_FOR[f] = BASES_FOR[f] || []).push(b); }));
+
+const MAXB = 8;
+let tseq = 0;
+function mkTile(base, type, src) { return { id: 't' + (++tseq), base: base, face: base, type: type, src: src || 'hand', owner: -1, placed: false }; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function buildBag() {
+  const bag = [];
+  for (const k in ST.dist.con) for (let i = 0; i < ST.dist.con[k]; i++) bag.push(mkTile(k, 'con'));
+  for (const k in ST.dist.vow) for (let i = 0; i < ST.dist.vow[k]; i++) bag.push(mkTile(k, 'vow'));
+  return shuffle(bag);
+}
+function takeType(type) { const i = S.bag.findIndex(t => t.type === type); return i < 0 ? null : S.bag.splice(i, 1)[0]; }
+function deal(con, vow, src, owner) {
+  const out = [];
+  for (let i = 0; i < con; i++) { const t = takeType('con'); if (t) { t.src = src; t.owner = owner; out.push(t); } }
+  for (let i = 0; i < vow; i++) { const t = takeType('vow'); if (t) { t.src = src; t.owner = owner; out.push(t); } }
+  return out;
+}
+function makePalette() {
+  const out = [];
+  CON_BASE.forEach(c => out.push(mkTile(c, 'con', 'palette')));
+  VOW_BASE.forEach(c => out.push(mkTile(c, 'vow', 'palette')));
+  return out;
+}
+
+/* ================= [6] 게임 시작 ================= */
+let S = null;
+function newBlock() { return { cho: [], jung: [], jong: [] }; }
+function startGame(modeKey, variant, set) {
+  const mk = (modeKey === 'basic' && variant === 'high') ? 'high' : modeKey;
+  const mode = MODES[mk];
+  const names = (set.names && set.names.length) ? set.names : [];
+  const players = [];
+  for (let i = 0; i < set.players; i++) players.push({ name: names[i] || ((i + 1) + '모둠'), score: 0, words: [] });
+  S = {
+    modeKey: mk, baseKey: modeKey, variant: variant, mode: mode, set: set,
+    players: players, turn: 0, cur: 0,
+    bag: buildBag(), hands: [], pool: [], palette: [], broken: [], floor: [],
+    blocks: [newBlock()], target: null,
+    subs: [], sentences: [], accepted: [],
+    running: true, left: set.time | 0, timerId: null, bonusDone: [],
+    ex: { declares: [], order: null, oi: 0, prev: '', source: '', dictWord: '', answer: '', revealed: [], miss: 0, phase: 'set', setter: 0 }
+  };
+  if (mode.palette) S.palette = makePalette();
+  if (mode.deal) for (let i = 0; i < players.length; i++) S.hands.push(deal(mode.deal.con, mode.deal.vow, 'hand', i));
+  else for (let i = 0; i < players.length; i++) S.hands.push([]);
+  if (mode.pool) S.pool = deal(mode.pool.con, mode.pool.vow, 'pool', -1);
+  if (mode.sourceWord) newSourceWord();
+  if (mode.deal) {
+    const want = (mode.deal.con + mode.deal.vow) * players.length;
+    const got = S.hands.reduce((a, h) => a + h.length, 0);
+    if (got < want) setTimeout(() => toast('타일이 부족합니다. 인원을 줄이거나 교사용 설정에서 타일 수를 늘려 주세요.', 'warn'), 500);
+  }
+  showScreen('screen-game');
+  startTimer();
+  renderAll();
+}
+
+/* ---- 타일 공급원 ---- */
+function primaryTiles() {
+  const m = S.mode;
+  if (m.palette) return S.palette;
+  if (m.pool || m.sourceWord) return S.pool;
+  return S.hands[S.cur] || [];
+}
+function availTiles() { return primaryTiles().filter(t => !t.placed).concat(S.broken.filter(t => !t.placed)); }
+function findTile(id) {
+  const all = S.palette.concat(S.pool, S.broken, S.hands.reduce((a, b) => a.concat(b), []));
+  return all.find(t => t.id === id) || padTiles().find(t => t.id === id) || null;
+}
+function padTiles() {
+  const out = [];
+  S.blocks.forEach(b => ['cho', 'jung', 'jong'].forEach(s => b[s].forEach(t => out.push(t))));
+  return out;
+}
+
+/* ================= [7] 조합판 ================= */
+function faces(arr) { return arr.map(t => t.face); }
+function resolveBlock(b) {
+  const cho = mergeFaces(faces(b.cho)), jung = mergeFaces(faces(b.jung)), jong = mergeFaces(faces(b.jong));
+  if (cho === null || jung === null || jong === null) return { ok: false, ch: '', why: 'merge' };
+  if (!b.cho.length && !b.jung.length && !b.jong.length) return { ok: false, ch: '', why: 'empty', empty: true };
+  if (!cho || !jung) return { ok: false, ch: '', why: 'part' };
+  const ch = compose(cho, jung, jong || '');
+  if (!ch) return { ok: false, ch: '', why: 'bad' };
+  return { ok: true, ch: ch };
+}
+function slotOkFace(slot, face, existing) {
+  if (existing && existing.length) {
+    const m = mergeFaces(existing.concat([face]));
+    if (!m) return false;
+    return slot === 'jung' ? JUNG.indexOf(m) >= 0 : (slot === 'cho' ? CHO.indexOf(m) >= 0 : JONG.indexOf(m) > 0);
+  }
+  if (slot === 'jung') return JUNG.indexOf(face) >= 0;
+  if (slot === 'cho') return CHO.indexOf(face) >= 0;
+  return JONG.indexOf(face) > 0;
+}
+function canPlace(tile, bi, slot) {
+  const b = S.blocks[bi]; if (!b) return false;
+  if (b[slot].length >= 3) return false;
+  if (slot === 'jung' && tile.type !== 'vow') return false;
+  if (slot !== 'jung' && tile.type !== 'con') return false;
+  return slotOkFace(slot, tile.face, faces(b[slot]));
+}
+function autoTarget(tile) {
+  const bs = S.blocks;
+  if (tile.type === 'vow') {
+    for (let i = 0; i < bs.length; i++) if (bs[i].cho.length && !bs[i].jung.length && canPlace(tile, i, 'jung')) return { bi: i, slot: 'jung' };
+    for (let i = 0; i < bs.length; i++) if (!bs[i].jung.length && canPlace(tile, i, 'jung')) return { bi: i, slot: 'jung' };
+  } else {
+    for (let i = 0; i < bs.length; i++) if (!bs[i].cho.length && canPlace(tile, i, 'cho')) return { bi: i, slot: 'cho' };
+    if (bs.length < MAXB) { bs.push(newBlock()); const i = bs.length - 1; if (canPlace(tile, i, 'cho')) return { bi: i, slot: 'cho' }; bs.pop(); }
+    for (let i = bs.length - 1; i >= 0; i--) if (bs[i].cho.length && bs[i].jung.length && canPlace(tile, i, 'jong')) return { bi: i, slot: 'jong' };
+  }
+  if (tile.type === 'vow' && bs.length < MAXB) { bs.push(newBlock()); const i = bs.length - 1; if (canPlace(tile, i, 'jung')) return { bi: i, slot: 'jung' }; bs.pop(); }
+  return null;
+}
+function placeTile(tile, bi, slot, asIs) {
+  let tg = (bi != null) ? { bi: bi, slot: slot } : S.target;
+  if (tg && !canPlace(tile, tg.bi, tg.slot)) {
+    if (bi != null) {
+      const other = FACE_OF[tile.base].filter(f => f !== tile.face);
+      const fit = other.find(f => { const sv = tile.face; tile.face = f; const ok = canPlace(tile, tg.bi, tg.slot); tile.face = sv; return ok; });
+      if (fit) { tile.face = fit; toast('타일을 돌려서 ' + fit + ' 로 놓았습니다.', 'warn'); }
+      else { Snd.no(); toast('그 자리에는 놓을 수 없는 타일입니다.', 'bad'); return false; }
+    } else tg = null;
+  }
+  if (!tg) tg = autoTarget(tile);
+  if (!tg) { Snd.no(); toast('놓을 자리가 없어요. 글자 칸을 추가해 주세요.', 'warn'); return false; }
+  let put = tile;
+  if (tile.src === 'palette' && !asIs) { put = mkTile(tile.base, tile.type, 'palette'); put.face = tile.face; }
+  else tile.placed = true;
+  put.placed = true;
+  S.blocks[tg.bi][tg.slot].push(put);
+  S.target = null;
+  Snd.place(); renderPad(); renderHand(); renderHint();
+  return true;
+}
+function removeTileById(id) {
+  for (const b of S.blocks) for (const s of ['cho', 'jung', 'jong']) {
+    const i = b[s].findIndex(t => t.id === id);
+    if (i >= 0) {
+      const t = b[s].splice(i, 1)[0];
+      t.placed = false; t.face = t.base;
+      if (t.src === 'palette') { /* 복사본은 버린다 */ }
+      Snd.back(); renderPad(); renderHand(); renderHint(); return;
+    }
+  }
+}
+function resetPad() {
+  padTiles().forEach(t => { t.placed = false; t.face = t.base; });
+  S.blocks = [newBlock()]; S.target = null;
+  renderPad(); renderHand(); renderHint();
+}
+function addBlock() { if (S.blocks.length >= MAXB) return toast('글자 칸은 ' + MAXB + '개까지입니다.', 'warn'); S.blocks.push(newBlock()); renderPad(); }
+function delBlock(bi) {
+  const b = S.blocks[bi]; if (!b) return;
+  ['cho', 'jung', 'jong'].forEach(s => b[s].forEach(t => { t.placed = false; t.face = t.base; }));
+  S.blocks.splice(bi, 1);
+  if (!S.blocks.length) S.blocks.push(newBlock());
+  S.target = null; renderPad(); renderHand(); renderHint();
+}
+
+/* ================= [8] 제출 · 판정 · 점수 ================= */
+function curWord() {
+  let w = '';
+  for (const b of S.blocks) {
+    const r = resolveBlock(b);
+    if (r.empty) continue;
+    if (!r.ok) return { err: true, ch: r.why };
+    w += r.ch;
+  }
+  return { word: w };
+}
+function calcPoints(len, tiles) {
+  switch (S.set.score) {
+    case 'cross': return CROSS_PTS[Math.min(len, 7)] || 0;
+    case 'tiles': return tiles;
+    case 'len': return len;
+    default: return 0;
+  }
+}
+function submitWord() {
+  if (!S.running) return toast('게임이 끝났습니다. 교사용 설정에서 다시 시작할 수 있습니다.', 'warn');
+  const m = S.mode;
+  const used = padTiles();
+  const r = curWord();
+  if (r.err) { Snd.no(); return toast(r.ch === 'part' ? '글자가 완성되지 않았어요. 첫소리(자음)와 가운뎃소리(모음)가 모두 필요합니다.' : '합칠 수 없는 자음·모음이 겹쳐 있어요.', 'bad'); }
+  const w = r.word;
+  if (!w) { Snd.no(); return toast('타일을 놓아 낱말을 만들어 주세요.', 'warn'); }
+  if (w.length < (m.minLen || 1)) { Snd.no(); return toast((m.minLen) + '글자 이상이어야 합니다.', 'bad'); }
+  if (!m.dictate && S.accepted.indexOf(w) >= 0) { Snd.no(); return toast('이미 나온 낱말입니다.', 'bad'); }
+
+  /* --- 모드별 조건 --- */
+  if (m.key === 'link' && S.ex.prev) {
+    const rule = S.set.linkRule || 'contain';
+    if (rule === 'contain') {
+      const share = Array.from(w).some(c => S.ex.prev.indexOf(c) >= 0);
+      if (!share) { Snd.no(); return toast('앞 낱말 "' + S.ex.prev + '" 의 글자 하나가 들어가야 합니다.', 'bad'); }
+    } else if (rule === 'last') {
+      if (w[0] !== S.ex.prev[S.ex.prev.length - 1]) { Snd.no(); return toast('"' + S.ex.prev[S.ex.prev.length - 1] + '" (으)로 시작해야 합니다.', 'bad'); }
+    }
+  }
+  if (m.key === 'recombine' && S.broken.length) {
+    const mine = used.some(t => t.src === 'hand');
+    if (!mine) { Snd.no(); return toast('해체한 낱말만으로는 안 됩니다. 내 타일을 1개 이상 보태야 합니다.', 'bad'); }
+    if (S.ex.brokenWords && S.ex.brokenWords.indexOf(w) >= 0) { Snd.no(); return toast('해체한 낱말을 그대로 다시 만들 수는 없습니다.', 'bad'); }
+  }
+  if (m.key === 'rebuild' && S.ex.source && w === S.ex.source) { Snd.no(); return toast('제시된 낱말과 다른 낱말을 만들어야 합니다.', 'bad'); }
+  if (m.key === 'high' && S.ex.order && S.set.checkDeclare !== false) {
+    const d = S.ex.declares[S.turn];
+    if (d && used.length !== d) { Snd.no(); return toast('외친 수는 ' + d + '개입니다. 지금 쓴 타일은 ' + used.length + '개예요.', 'bad'); }
+  }
+  if (m.dictate) {
+    const tg = S.ex.dictWord;
+    if (!tg) { Snd.no(); return toast('교사가 받아쓸 낱말을 먼저 입력해 주세요.', 'warn'); }
+    const okw = (w === tg);
+    record(w, used, okw ? 'ok' : 'no', okw ? calcPoints(w.length, used.length) : 0, okw ? '' : '불러 준 낱말과 다릅니다');
+    if (okw) { Snd.ok(); toast('정확하게 만들었습니다!', 'good'); } else { Snd.no(); toast('다시 확인해 보세요.', 'bad'); }
+    consume(used); afterSubmit(); return;
+  }
+
+  /* --- 사전 판정 --- */
+  const known = dictHas(w);
+  const pts = known ? calcPoints(w.length, used.length) : 0;
+  record(w, used, known ? 'ok' : 'pending', pts, '');
+  if (known) { Snd.ok(); toast('"' + w + '" 인정 · +' + pts + '점' + (dictMean(w) ? ' · ' + dictMean(w) : ''), 'good'); }
+  else { Snd.no(); toast('"' + w + '" 는 사전에 없어요. 기록 탭에서 교사가 인정할 수 있습니다.', 'warn'); }
+  consume(used); afterSubmit();
+}
+function record(w, used, status, pts, note) {
+  const p = curPlayerIdx();
+  const sub = { id: 's' + S.subs.length, p: p, word: w, len: w.length, tiles: used.length, status: status, pts: pts, note: note || '' };
+  S.subs.unshift(sub);
+  if (status === 'ok') {
+    S.players[p].score += pts; S.players[p].words.push(w);
+    S.accepted.push(w);
+  }
+}
+function consume(used) {
+  used.forEach(t => {
+    if (S.mode.reuseTiles) { t.placed = false; t.face = t.base; return; }
+    if (t.src === 'hand') { const h = S.hands[t.owner]; const i = h.indexOf(t); if (i >= 0) h.splice(i, 1); }
+    else if (t.src === 'pool') { const i = S.pool.indexOf(t); if (i >= 0) S.pool.splice(i, 1); }
+    else if (t.src === 'broken') { const i = S.broken.indexOf(t); if (i >= 0) S.broken.splice(i, 1); }
+  });
+  if (S.mode.reuseTiles) { /* 타일이 모두 돌아옴 */ }
+}
+function afterSubmit() {
+  const m = S.mode, p = curPlayerIdx(), w = S.subs[0] ? S.subs[0].word : '';
+  if (m.key === 'link' && S.subs[0] && S.subs[0].status !== 'no') S.ex.prev = w;
+  if (m.floor && S.subs[0] && S.subs[0].status !== 'no') {
+    S.floor.push({ word: w });
+    if (!S.broken.length) S.ex.brokenWords = [];
+  }
+  S.blocks = [newBlock()]; S.target = null;
+  /* 20개 전부 사용 보너스 (확인된 규칙) */
+  if (m.bonusAll && S.hands[p] && S.hands[p].length === 0 && S.bonusDone.indexOf(p) < 0) {
+    S.bonusDone.push(p); S.players[p].score += m.bonusAll;
+    toast(S.players[p].name + ' 타일 전부 사용 · +' + m.bonusAll + '점!', 'good');
+  }
+  if (m.winEmptyHand && S.hands[p] && S.hands[p].length === 0) { renderAll(); return endGame(S.players[p].name + ' 이(가) 타일을 모두 사용해 승리!'); }
+  if (m.target && S.players[p].score >= m.target) { renderAll(); return endGame(S.players[p].name + ' 이(가) ' + m.target + '점에 먼저 도달해 승리!'); }
+  if (m.turnBased) nextTurn(); else renderAll();
+}
+function nextTurn() {
+  const m = S.mode;
+  if (m.key === 'high' && S.ex.order) { S.ex.order = null; S.ex.declares = []; S.ex.oi = 0; S.turn = 0; }
+  else S.turn = (S.turn + 1) % S.players.length;
+  S.cur = S.turn;
+  renderAll();
+}
+function drawThree() {
+  const m = S.mode; if (!m.drawOnPass) return;
+  resetPad();
+  const got = deal(2, 1, 'hand', S.turn);
+  if (!got.length) { toast('더 가져올 타일이 없습니다.', 'warn'); }
+  else { S.hands[S.turn] = S.hands[S.turn].concat(got); toast(S.players[S.turn].name + ' 타일 ' + got.length + '개를 받았습니다.', 'warn'); }
+  nextTurn();
+}
+
+/* ================= [9] 시간 ================= */
+function fmtTime(s) { if (s <= 0) return '0:00'; const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
+function startTimer() {
+  clearInterval(S.timerId);
+  if (!S.set.time) { $('#gTime').textContent = '제한 없음'; $('#gTimeChip').classList.remove('low'); return; }
+  S.left = S.set.time;
+  $('#gTime').textContent = fmtTime(S.left);
+  S.timerId = setInterval(() => {
+    S.left--;
+    $('#gTime').textContent = fmtTime(S.left);
+    $('#gTimeChip').classList.toggle('low', S.left <= 15);
+    if (S.left <= 5 && S.left > 0) Snd.tick();
+    if (S.left <= 0) { clearInterval(S.timerId); endGame('제한 시간이 끝났습니다.'); }
+  }, 1000);
+}
+function endGame(why) {
+  S.running = false; clearInterval(S.timerId); Snd.end();
+  renderResult(why || '게임을 마쳤습니다.');
+  showScreen('screen-result');
+}
+
+/* ================= [10] 힌트 ================= */
+function feasible(word, tiles) {
+  const need = wordToBasic(word); if (!need) return false;
+  const cnt = {}; tiles.forEach(t => { cnt[t.base] = (cnt[t.base] || 0) + 1; });
+  const order = need.slice().sort((a, b) => (BASES_FOR[a] || []).length - (BASES_FOR[b] || []).length);
+  for (const j of order) {
+    const opts = BASES_FOR[j] || [];
+    let ok = false;
+    for (const o of opts) if (cnt[o] > 0) { cnt[o]--; ok = true; break; }
+    if (!ok) return false;
+  }
+  return true;
+}
+function candidates(limit) {
+  const tiles = availTiles(), topic = (S.set.topic || '').trim();
+  const out = [];
+  for (const w of Object.keys(DICT)) {
+    if (w.length < (S.mode.minLen || 1)) continue;
+    if (S.accepted.indexOf(w) >= 0) continue;
+    if (topic && DICT[w].t && DICT[w].t.indexOf(topic) < 0) continue;
+    if (!feasible(w, tiles)) continue;
+    out.push(w);
+    if (limit && out.length >= limit) break;
+  }
+  return out;
+}
+function showHint() {
+  const c = candidates(400);
+  if (!c.length) return toast('지금 타일로 만들 수 있는 사전 낱말을 찾지 못했어요. 더 짧은 낱말을 생각해 보세요.', 'warn');
+  const pick = c.sort((a, b) => b.length - a.length)[Math.floor(Math.random() * Math.min(5, c.length))] || c[0];
+  const d = S.set.diff;
+  if (d === 'easy') toast('힌트 · ' + pick.length + '글자, 첫 글자는 "' + pick[0] + '"' + (dictMean(pick) ? ' (' + dictMean(pick) + ')' : ''), 'warn');
+  else if (d === 'normal') toast('힌트 · ' + pick.length + '글자 낱말을 만들 수 있어요.', 'warn');
+  else toast('힌트 · 지금 타일로 만들 수 있는 사전 낱말이 ' + c.length + '개 있어요.', 'warn');
+}
+function renderHint() {
+  const box = $('#hintLine'); if (!box) return;
+  const r = curWord();
+  let s = '';
+  if (r.err) s = '<span style="color:#a32626">글자 칸을 완성해 주세요 (첫소리 자음 + 가운뎃소리 모음)</span>';
+  else if (r.word) {
+    s = '지금 만든 낱말 <b style="font-size:19px">' + esc(r.word) + '</b> · ' + r.word.length + '글자 · 타일 ' + padTiles().length + '개';
+    if (S.set.score !== 'manual') s += ' · 예상 ' + calcPoints(r.word.length, padTiles().length) + '점';
+    if (dictHas(r.word)) s += ' <span class="tag ok">사전에 있는 낱말</span>';
+  } else s = '타일을 눌러 글자를 만들어 보세요.';
+  box.innerHTML = s;
+}
+</script>
+
+<script>
+"use strict";
+/* ================= [11] 공통 화면 ================= */
+function curPlayerIdx() { return (S && S.mode.turnBased) ? S.turn : (S ? S.cur : 0); }
+function showScreen(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function openModal(id) { $('#' + id).classList.remove('hidden'); }
+function closeModal(id) { $('#' + id).classList.add('hidden'); }
+
+/* ================= [12] 홈 ================= */
+function renderHome() {
+  const g1 = $('#homeModes'), g2 = $('#homeModesExt');
+  g1.innerHTML = ''; g2.innerHTML = '';
+  MODE_ORDER.forEach(k => {
+    const m = MODES[k];
+    const b = el('button', 'mode-card');
+    b.innerHTML = '<div class="no">' + m.no + '번 게임 · ' + m.group + '</div>' +
+      '<div class="nm">' + esc(m.name) + '</div>' +
+      '<div class="ds">' + esc(m.desc) + '</div>' +
+      '<div class="ft">' + STATUS_TAG[m.status] + (m.variants ? '<span class="tag ext">진행 방식 2가지</span>' : '') + '</div>';
+    b.onclick = () => openSetup(k);
+    (m.group === '기본' ? g1 : g2).appendChild(b);
+  });
+}
+
+/* ================= [13] 설정 화면 ================= */
+let setupMode = 'basic';
+function ruleHtml(m) {
+  let s = '<div style="font-size:14.5px;color:var(--ink2);margin-bottom:10px">' + esc(m.desc) + '</div>';
+  if (m.ok.length) {
+    s += '<div class="rule-h">확인된 규칙</div><ul class="rule-list">';
+    m.ok.forEach(x => s += '<li>' + esc(x) + '</li>');
+    s += '</ul>';
+  }
+  if (m.check.length) {
+    s += '<div class="notice" style="margin-bottom:10px"><b>규칙 확인 필요</b><ul class="rule-list" style="margin-top:6px">';
+    m.check.forEach(x => s += '<li>' + esc(x) + '</li>');
+    s += '</ul></div>';
+  }
+  if (ST.note) s += '<div class="rule-h">교사가 입력한 규칙서 내용</div><div style="font-size:14px;white-space:pre-wrap;border:1px solid var(--line);border-radius:10px;padding:10px">' + esc(ST.note) + '</div>';
+  return s;
+}
+function openSetup(key) {
+  setupMode = key;
+  const m = MODES[key];
+  $('#setupTitle').textContent = m.no + '번 · ' + m.name;
+  $('#setupTag').innerHTML = STATUS_TAG[m.status];
+  $('#setupRules').innerHTML = ruleHtml(m);
+  /* 진행 방식 */
+  const ex = $('#setupExtra'); ex.innerHTML = '';
+  if (m.variants) {
+    const f = el('div', 'field');
+    f.innerHTML = '<label>진행 방식</label><select id="stVariant">' +
+      m.variants.map(v => '<option value="' + v.v + '">' + esc(v.label) + '</option>').join('') + '</select>';
+    ex.appendChild(f);
+  }
+  if (m.linkOpts) {
+    const f = el('div', 'field');
+    f.innerHTML = '<label>이어 붙이는 조건 <span class="tag check">확인 필요</span></label><select id="stLink">' +
+      m.linkOpts.map(v => '<option value="' + v.v + '">' + esc(v.label) + '</option>').join('') + '</select>';
+    ex.appendChild(f);
+  }
+  /* 점수 방식 */
+  const sc = $('#stScore'); sc.innerHTML = SCORE_OPTS.map(o => '<option value="' + o.v + '">' + esc(o.label) + '</option>').join('');
+  sc.value = m.score;
+  $('#stTime').value = String(m.time);
+  $('#stRuleNote').value = ST.note || '';
+  const sv = $('#stVariant');
+  if (sv) sv.onchange = () => {
+    const mm = (sv.value === 'high') ? MODES.high : MODES.basic;
+    $('#stScore').value = mm.score; $('#stTime').value = String(mm.time);
+    $('#setupRules').innerHTML = ruleHtml(mm); $('#setupTag').innerHTML = STATUS_TAG[mm.status];
+  };
+  showScreen('screen-setup');
+}
+function startFromSetup() {
+  const m = MODES[setupMode];
+  const variant = $('#stVariant') ? $('#stVariant').value : null;
+  const n = Math.max(1, Math.min(6, parseInt($('#stPlayers').value, 10) || 2));
+  const names = $('#stPlayerNames').value.split(',').map(s => s.trim()).filter(Boolean);
+  ST.note = $('#stRuleNote').value.trim(); saveST();
+  const set = {
+    players: n, names: names, time: parseInt($('#stTime').value, 10) || 0,
+    diff: $('#stDiff').value, topic: $('#stTopic').value.trim(),
+    score: $('#stScore').value, linkRule: $('#stLink') ? $('#stLink').value : 'contain',
+    checkDeclare: true
+  };
+  startGame(setupMode, variant, set);
+}
+
+/* ================= [14] 게임 화면 그리기 ================= */
+function renderAll() { renderTop(); renderPad(); renderHand(); renderPoolBox(); renderPlayers(); renderLog(); renderRules(); renderModeExtra(); renderActions(); renderHint(); renderSentPanel(); }
+function renderTop() {
+  const m = S.mode, p = curPlayerIdx();
+  $('#gName').textContent = m.name;
+  $('#gTag').innerHTML = STATUS_TAG[m.status];
+  $('#gTurnChip').classList.toggle('hidden', S.players.length < 2);
+  $('#gTurnName').textContent = S.players[p] ? S.players[p].name : '-';
+  $('#gScoreVal').textContent = S.players[p] ? S.players[p].score : 0;
+}
+function renderPad() {
+  const pad = $('#wordpad'); pad.innerHTML = '';
+  const padCard = pad.closest('.card'), handCard = $('#handTray').closest('.card');
+  padCard.classList.toggle('hidden', !!S.mode.noPad);
+  handCard.classList.toggle('hidden', !!S.mode.noPad);
+  if (S.mode.noPad) return;
+  S.blocks.forEach((b, bi) => {
+    const r = resolveBlock(b);
+    const w = el('div', 'syl');
+    const pv = el('div', 'prev' + (r.ok ? '' : ' empty'), r.ok ? r.ch : '?');
+    w.appendChild(pv);
+    const sl = el('div', 'slots');
+    [['cho', '첫소리'], ['jung', '가운뎃소리'], ['jong', '받침']].forEach(pair => {
+      const key = pair[0];
+      const d = el('div', 'slot' + (key === 'jong' ? ' jong' : ''));
+      d.dataset.bi = bi; d.dataset.slot = key;
+      if (S.target && S.target.bi === bi && S.target.slot === key) d.classList.add('target');
+      if (b[key].length) b[key].forEach(t => {
+        const tt = el('div', 'tile sm ' + t.type, t.face); tt.dataset.tid = t.id; d.appendChild(tt);
+      });
+      else d.appendChild(el('span', 'slotlab', pair[1]));
+      sl.appendChild(d);
+    });
+    w.appendChild(sl);
+    const x = el('button', 'del', '×'); x.dataset.bi = bi; w.appendChild(x);
+    pad.appendChild(w);
+  });
+  if (S.blocks.length < MAXB) {
+    const a = el('button', 'addsyl', '＋ 글자 칸');
+    pad.appendChild(a);
+  }
+}
+function tileEl(t, small) {
+  const wrap = el('div', 'tilewrap');
+  const d = el('div', 'tile ' + t.type + (small ? ' sm' : '') + (t.placed ? ' used' : ''), t.face);
+  d.dataset.tid = t.id;
+  wrap.appendChild(d);
+  if (FACE_OF[t.base].length > 1 && !t.placed) {
+    const r = el('button', 'rot', '⟳'); r.dataset.tid = t.id; r.title = '돌려 쓰기: ' + FACE_OF[t.base].join(' → ');
+    wrap.appendChild(r);
+  }
+  return wrap;
+}
+function handTitleText() {
+  const m = S.mode;
+  if (m.palette) return '자음·모음 타일 (여러 번 쓸 수 있어요)';
+  if (m.pool) return '공개 타일 ' + S.pool.filter(t => !t.placed).length + '개';
+  if (m.sourceWord) return '제시 낱말을 풀어 놓은 타일';
+  const p = curPlayerIdx();
+  return (S.players[p] ? S.players[p].name : '내') + ' 타일 · 남은 ' + (S.hands[p] ? S.hands[p].filter(t => !t.placed).length : 0) + '개';
+}
+function renderHand() {
+  const tray = $('#handTray'); tray.innerHTML = '';
+  const src = primaryTiles();
+  const t0 = $('#handTitle').firstChild;
+  if (t0) t0.nodeValue = handTitleText();
+  if (!src.length) tray.appendChild(el('span', 'slotlab', '타일이 없습니다.'));
+  src.forEach(t => tray.appendChild(tileEl(t)));
+}
+function renderPoolBox() {
+  const box = $('#poolBox'), tray = $('#poolTray');
+  if (!S.broken.length) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  $('#poolTitle').textContent = '해체한 낱말의 타일 ' + S.broken.filter(t => !t.placed).length + '개';
+  tray.innerHTML = '';
+  S.broken.forEach(t => tray.appendChild(tileEl(t)));
+}
+function renderPlayers() {
+  const box = $('#playerList'); box.innerHTML = '';
+  const p = curPlayerIdx();
+  S.players.forEach((pl, i) => {
+    const r = el('div', 'prow' + (i === p ? ' on' : ''));
+    r.innerHTML = '<span class="pn">' + esc(pl.name) + '</span>' +
+      '<span style="font-size:12px;color:var(--ink2)">타일 ' + (S.hands[i] ? S.hands[i].length : 0) + '</span>' +
+      '<button class="btn ghost sm" data-sc="' + i + '" data-d="-1">−</button>' +
+      '<span class="ps">' + pl.score + '</span>' +
+      '<button class="btn ghost sm" data-sc="' + i + '" data-d="1">＋</button>';
+    box.appendChild(r);
+  });
+  const wrap = $('#playerSelWrap');
+  if (!S.mode.turnBased && S.players.length > 1) {
+    wrap.classList.remove('hidden');
+    const sel = $('#curPlayerSel');
+    sel.innerHTML = S.players.map((pl, i) => '<option value="' + i + '">' + esc(pl.name) + '</option>').join('');
+    sel.value = String(S.cur);
+  } else wrap.classList.add('hidden');
+  $('#turnInfo').innerHTML = S.mode.turnBased
+    ? '차례대로 진행하는 게임입니다. 지금은 <b>' + esc(S.players[S.turn].name) + '</b> 차례입니다.'
+    : '정해진 시간 동안 자유롭게 제출하는 게임입니다. 제출하는 사람을 고른 뒤 낱말을 내세요. ＋ − 로 점수를 직접 고칠 수 있습니다.';
+}
+function renderLog() {
+  const box = $('#logList'); box.innerHTML = '';
+  if (!S.subs.length) { box.appendChild(el('div', 'slotlab', '아직 제출한 낱말이 없습니다.')); return; }
+  S.subs.forEach(s => {
+    const r = el('div', 'logrow');
+    const tag = s.status === 'ok' ? '<span class="tag ok">인정 +' + s.pts + '</span>'
+      : s.status === 'pending' ? '<span class="tag pend">교사 확인 대기</span>'
+        : '<span class="tag no">오답</span>';
+    r.innerHTML = '<span class="w">' + esc(s.word) + '</span>' + tag +
+      '<span style="font-size:12px;color:var(--ink2)"> · ' + esc(S.players[s.p].name) + ' · 타일 ' + s.tiles + '개</span>' +
+      (dictMean(s.word) ? '<span class="mn">뜻: ' + esc(dictMean(s.word)) + '</span>' : '') +
+      (s.note ? '<span class="mn">' + esc(s.note) + '</span>' : '');
+    if (s.status === 'pending') {
+      const b = el('div', 'bts');
+      b.innerHTML = '<button class="btn mint sm" data-ok="' + s.id + '">정답 인정</button>' +
+        '<button class="btn bad sm" data-no="' + s.id + '">오답 처리</button>';
+      r.appendChild(b);
+    }
+    box.appendChild(r);
+  });
+}
+function renderRules() {
+  const box = $('#tab-rule');
+  const m = S.mode;
+  let s = '<div class="rule-h">' + esc(m.name) + ' <span style="font-weight:600;color:var(--ink2)">· ' + esc(m.sub) + '</span></div>';
+  s += ruleHtml(m);
+  s += '<div class="rule-h">조작 방법</div><ul class="rule-list">' +
+    '<li>빈칸(첫소리·가운뎃소리·받침)을 누르면 그 칸이 선택됩니다. 이어서 타일을 누르면 그 자리에 들어갑니다.</li>' +
+    '<li>타일을 끌어서 원하는 칸에 놓을 수도 있습니다.</li>' +
+    '<li>⟳ 를 누르면 타일을 돌려 다른 글자로 쓸 수 있습니다. (ㄱ↔ㄴ, ㅏ↔ㅓㅗㅜ, ㅑ↔ㅕㅛㅠ, ㅣ↔ㅡ)</li>' +
+    '<li>같은 칸에 자음·모음을 겹쳐 놓으면 ㄲ·ㅘ·ㄺ 처럼 겹글자가 됩니다.</li>' +
+    '<li>놓은 타일을 누르면 다시 돌아옵니다. "다시 놓기"는 모두 되돌립니다.</li></ul>';
+  box.innerHTML = s;
+}
+function renderActions() {
+  const m = S.mode;
+  $('#btnDraw').classList.toggle('hidden', !m.drawOnPass);
+  $('#btnPass').classList.toggle('hidden', !m.turnBased || !!m.noPad);
+  $('#btnSubmit').classList.toggle('hidden', !!m.noPad);
+  $('#btnReset').classList.toggle('hidden', !!m.noPad);
+  $('#btnHint').classList.toggle('hidden', !!m.noPad);
+}
+
+/* ================= [15] 모드별 보조판 ================= */
+function renderModeExtra() {
+  const box = $('#modeExtra');
+  const m = S.mode;
+  let s = '';
+  const warn = (m.status !== 'ok')
+    ? '<div class="notice" style="margin-bottom:10px"><b>규칙 확인 필요</b> · ' + esc(m.check[0] || '') + ' 점수는 ' + (S.set.score === 'manual' ? '자동 계산하지 않습니다(교사가 ＋ − 로 부여).' : '교사가 고른 방식으로만 계산합니다.') + '</div>'
+    : '';
+  if (m.key === 'high') {
+    s = warn + '<div class="exrow"><span class="lb">① 생각한 낱말에 필요한 타일 개수를 외쳐 적어 주세요</span></div><div class="exrow" id="decRow"></div>' +
+      '<div class="exrow">' + (S.ex.order
+        ? '<span class="lb">② 제작 순서</span><b>' + S.ex.order.map((i, k) => (k === S.ex.oi ? '▶ ' : '') + esc(S.players[i].name) + '(' + S.ex.declares[i] + ')').join(' → ') + '</b>' +
+        '<button class="btn ghost sm" id="btnHighFail">만들지 못했어요</button>' +
+        '<button class="btn ghost sm" id="btnHighReset">수 다시 외치기</button>'
+        : '<button class="btn sm" id="btnHighOrder">② 제작 순서 정하기</button>') + '</div>' +
+      '<div style="font-size:13px;color:var(--ink2)">먼저 ' + m.target + '점을 얻으면 승리 · 타일 1개당 1점</div>';
+  } else if (m.key === 'link') {
+    s = warn + '<div class="exrow"><span class="lb">앞 낱말</span><span class="bigword">' + (S.ex.prev ? esc(S.ex.prev) : '없음 (첫 낱말은 자유)') + '</span></div>' +
+      '<div style="font-size:13px;color:var(--ink2)">조건: ' + esc((m.linkOpts.find(o => o.v === (S.set.linkRule || 'contain')) || {}).label) + ' · 못 만들면 "타일 3개 받기"</div>';
+  } else if (m.key === 'recombine') {
+    s = warn + '<div class="exrow"><span class="lb">바닥에 놓인 낱말</span></div><div>' +
+      (S.floor.length ? S.floor.map((f, i) => '<span class="floorword"><span class="w">' + esc(f.word) + '</span><button class="btn ghost sm" data-break="' + i + '">해체</button></span>').join('') : '<span class="slotlab">아직 없습니다. 먼저 내 타일로 낱말을 만들어 바닥에 놓으세요.</span>') +
+      '</div>' + (S.broken.length ? '<div style="font-size:13px;color:var(--ink2);margin-top:6px">해체한 타일은 아래 "해체한 낱말의 타일"에서 쓸 수 있습니다. 내 타일을 1개 이상 보태야 합니다.</div>' : '');
+  } else if (m.key === 'rebuild') {
+    s = warn + '<div class="exrow"><span class="lb">제시 낱말</span><span class="bigword">' + esc(S.ex.source || '-') + '</span>' +
+      '<button class="btn ghost sm" id="btnNewSource">다른 낱말 제시</button></div>' +
+      '<div style="font-size:13px;color:var(--ink2)">' + (dictMean(S.ex.source) ? '뜻: ' + esc(dictMean(S.ex.source)) + ' · ' : '') + '이 타일만 써서 2글자 이상 새 낱말을 만들어 보세요.</div>';
+  } else if (m.dictate) {
+    s = warn + '<div class="exrow"><span class="lb">교사 입력 · 받아쓸 낱말</span>' +
+      '<input id="dictIn" type="' + (S.ex.showDict ? 'text' : 'password') + '" value="' + esc(S.ex.dictWord) + '" style="padding:8px;border:1px solid var(--line);border-radius:8px;width:160px">' +
+      '<button class="btn sm" id="btnDictSet">낱말 정하기</button>' +
+      '<button class="btn ghost sm" id="btnDictShow">' + (S.ex.showDict ? '가리기' : '보기') + '</button>' +
+      '<button class="btn ghost sm" id="btnDictRand">무작위 낱말</button></div>' +
+      '<div style="font-size:13px;color:var(--ink2)">' + (S.ex.dictWord ? '글자 수: ' + S.ex.dictWord.length + '글자' : '낱말을 정하면 학생이 타일로 만들어 제출합니다.') + '</div>';
+  } else if (m.guess) {
+    s = warn + renderGuess();
+  } else {
+    s = warn + '<div style="font-size:14px">이 게임은 규칙이 확인되지 않아 <b>교사 진행 보조판</b>으로만 제공됩니다. 낱말 만들기·기록·점수 입력에 사용하세요.</div>' +
+      (ST.note ? '<div style="margin-top:8px;font-size:14px;white-space:pre-wrap;border:1px solid var(--line);border-radius:10px;padding:10px">' + esc(ST.note) + '</div>' : '');
+  }
+  box.innerHTML = s;
+  box.classList.toggle('hidden', !s);
+  bindModeExtra();
+}
+function renderGuess() {
+  const ex = S.ex;
+  if (ex.phase === 'set') {
+    return '<div class="exrow"><span class="lb">출제자</span><b>' + esc(S.players[ex.setter].name) + '</b>' +
+      '<input id="msIn" type="password" placeholder="감출 낱말" style="padding:8px;border:1px solid var(--line);border-radius:8px;width:150px">' +
+      '<button class="btn sm" id="btnMsSet">낱말 감추기</button>' +
+      '<button class="btn ghost sm" id="btnMsRand">무작위 낱말</button></div>' +
+      '<div style="font-size:13px;color:var(--ink2)">출제자만 보이게 입력하세요. 감추면 다른 사람이 자음·모음을 하나씩 말해 추리합니다.</div>';
+  }
+  let cells = '';
+  for (const ch of ex.answer) {
+    const d = decompose(ch);
+    const part = (p) => {
+      if (!p) return '<div class="gcell"></div>';
+      const need = (SPLIT[p] || p).split('');
+      const got = need.every(n => ex.revealed.indexOf(n) >= 0);
+      return '<div class="gcell' + (got ? '' : ' hid') + '">' + (got ? p : '○') + '</div>';
+    };
+    cells += '<div class="gsyl">' + part(d.cho) + part(d.jung) + '<div class="gcell jong' + (d.jong && ex.revealed.indexOf((SPLIT[d.jong] || d.jong)[0]) >= 0 ? '' : ' hid') + '">' +
+      (d.jong ? ((SPLIT[d.jong] || d.jong).split('').every(n => ex.revealed.indexOf(n) >= 0) ? d.jong : '○') : '－') + '</div></div>';
+  }
+  let pad = '<div class="pad">';
+  CON_BASE.forEach(c => pad += '<button class="c" data-guess="' + c + '"' + (ex.revealed.indexOf(c) >= 0 ? ' disabled' : '') + '>' + c + '</button>');
+  pad += '</div><div class="pad" style="margin-top:6px">';
+  VOW_BASE.forEach(c => pad += '<button class="v" data-guess="' + c + '"' + (ex.revealed.indexOf(c) >= 0 ? ' disabled' : '') + '>' + c + '</button>');
+  pad += '</div>';
+  return '<div class="exrow"><span class="lb">' + ex.answer.length + '글자 낱말</span>' +
+    '<span style="font-size:13px;color:var(--ink2)">틀린 횟수 ' + ex.miss + ' / ' + S.mode.missLimit + ' <span class="tag check">횟수·점수 확인 필요</span></span></div>' +
+    '<div class="guessgrid" style="margin-bottom:10px">' + cells + '</div>' + pad +
+    '<div class="exrow" style="margin-top:10px"><input id="msGuess" placeholder="낱말 맞히기" style="padding:9px;border:1px solid var(--line);border-radius:8px;width:160px">' +
+    '<button class="btn sm" id="btnMsTry">맞히기</button>' +
+    '<button class="btn ghost sm" id="btnMsOpen">정답 공개 · 다음 출제</button></div>';
+}
+function bindModeExtra() {
+  const on = (sel, fn) => { const e = $(sel); if (e) e.onclick = fn; };
+  if (S.modeKey === 'high') {
+    const row = $('#decRow');
+    if (row && !S.ex.order) {
+      row.innerHTML = S.players.map((p, i) => '<span class="declare">' + esc(p.name) +
+        '<input type="number" min="1" max="24" data-dec="' + i + '" value="' + (S.ex.declares[i] || '') + '"></span>').join('');
+      $$('[data-dec]', row).forEach(inp => inp.onchange = e => { S.ex.declares[+e.target.dataset.dec] = parseInt(e.target.value, 10) || 0; });
+    }
+    on('#btnHighOrder', () => {
+      const idx = S.players.map((p, i) => i).filter(i => (S.ex.declares[i] || 0) > 0);
+      if (!idx.length) return toast('외친 수를 1개 이상 적어 주세요.', 'warn');
+      S.ex.order = idx.sort((a, b) => S.ex.declares[b] - S.ex.declares[a]);
+      S.ex.oi = 0; S.turn = S.ex.order[0]; S.cur = S.turn; renderAll();
+    });
+    on('#btnHighFail', () => {
+      S.ex.oi++;
+      if (S.ex.oi >= S.ex.order.length) { toast('아무도 만들지 못했습니다. 수를 다시 외쳐 주세요.', 'warn'); S.ex.order = null; S.ex.declares = []; S.ex.oi = 0; }
+      else { S.turn = S.ex.order[S.ex.oi]; S.cur = S.turn; toast(S.players[S.turn].name + ' 차례입니다.', 'warn'); }
+      resetPad(); renderAll();
+    });
+    on('#btnHighReset', () => { S.ex.order = null; S.ex.declares = []; S.ex.oi = 0; resetPad(); renderAll(); });
+  }
+  if (S.modeKey === 'recombine') {
+    $$('[data-break]').forEach(b => b.onclick = () => breakFloor(+b.dataset.break));
+  }
+  if (S.modeKey === 'rebuild') on('#btnNewSource', () => { newSourceWord(); resetPad(); renderAll(); });
+  if (S.mode.dictate) {
+    on('#btnDictSet', () => {
+      const v = ($('#dictIn').value || '').trim();
+      if (!v) return toast('낱말을 입력해 주세요.', 'warn');
+      if (!wordToBasic(v)) return toast('한글 낱말만 넣을 수 있습니다.', 'bad');
+      S.ex.dictWord = v; S.ex.showDict = false; resetPad(); renderAll(); toast('낱말을 정했습니다. 학생이 타일로 만들어 보세요.', 'good');
+    });
+    on('#btnDictShow', () => { S.ex.showDict = !S.ex.showDict; renderModeExtra(); });
+    on('#btnDictRand', () => {
+      const pool = Object.keys(DICT).filter(w => w.length >= 2 && w.length <= 3);
+      S.ex.dictWord = pool[Math.floor(Math.random() * pool.length)]; S.ex.showDict = false; resetPad(); renderAll();
+      toast('무작위 낱말을 정했습니다. 교사가 소리 내어 읽어 주세요. ("보기"로 확인)', 'warn');
+    });
+  }
+  if (S.mode.guess) {
+    on('#btnMsSet', () => {
+      const v = ($('#msIn').value || '').trim();
+      if (!v || !wordToBasic(v)) return toast('한글 낱말을 입력해 주세요.', 'bad');
+      S.ex.answer = v; S.ex.revealed = []; S.ex.miss = 0; S.ex.phase = 'guess'; renderAll();
+    });
+    on('#btnMsRand', () => {
+      const pool = DICT_RAW.filter(r => r[0].length >= 2 && r[0].length <= 3).map(r => r[0]);
+      S.ex.answer = pool[Math.floor(Math.random() * pool.length)];
+      S.ex.revealed = []; S.ex.miss = 0; S.ex.phase = 'guess'; renderAll();
+      toast('무작위 낱말을 감췄습니다.', 'good');
+    });
+    $$('[data-guess]').forEach(b => b.onclick = () => {
+      const g = b.dataset.guess;
+      if (S.ex.revealed.indexOf(g) >= 0) return;
+      S.ex.revealed.push(g);
+      const need = wordToBasic(S.ex.answer) || [];
+      if (need.indexOf(g) >= 0) { Snd.ok(); toast('"' + g + '" 들어 있습니다!', 'good'); }
+      else { S.ex.miss++; Snd.no(); toast('"' + g + '" 없습니다.', 'bad'); }
+      renderAll();
+    });
+    on('#btnMsTry', () => {
+      const v = ($('#msGuess').value || '').trim();
+      if (v === S.ex.answer) {
+        Snd.ok(); toast('정답! "' + v + '"' + (dictMean(v) ? ' · ' + dictMean(v) : '') + ' 점수는 점수 탭에서 부여하세요.', 'good');
+        S.ex.phase = 'set'; S.ex.setter = (S.ex.setter + 1) % S.players.length; S.turn = S.ex.setter; S.cur = S.turn; renderAll();
+      } else { Snd.no(); S.ex.miss++; toast('아닙니다. 다시 추리해 보세요.', 'bad'); renderAll(); }
+    });
+    on('#btnMsOpen', () => {
+      toast('정답은 "' + S.ex.answer + '" 였습니다.' + (dictMean(S.ex.answer) ? ' · ' + dictMean(S.ex.answer) : ''), 'warn');
+      S.ex.phase = 'set'; S.ex.setter = (S.ex.setter + 1) % S.players.length; S.turn = S.ex.setter; S.cur = S.turn; renderAll();
+    });
+  }
+}
+function breakFloor(i) {
+  const f = S.floor[i]; if (!f) return;
+  const need = wordToBasic(f.word) || [];
+  S.broken = S.broken.concat(need.map(c => { const t = mkTile(c, CON_BASE.indexOf(c) >= 0 ? 'con' : 'vow', 'broken'); return t; }));
+  S.ex.brokenWords = (S.ex.brokenWords || []).concat([f.word]);
+  S.floor.splice(i, 1);
+  toast('"' + f.word + '" 을(를) 해체했습니다. 내 타일을 보태 새 낱말을 만드세요.', 'warn');
+  renderAll();
+}
+function newSourceWord() {
+  const topic = (S.set.topic || '').trim();
+  let pool = DICT_RAW.filter(r => r[0].length >= 3 && r[0].length <= 4);
+  if (topic) { const f = pool.filter(r => r[1].indexOf(topic) >= 0); if (f.length) pool = f; }
+  for (let k = 0; k < 14; k++) {
+    const w = pool[Math.floor(Math.random() * pool.length)][0];
+    S.ex.source = w;
+    const need = wordToBasic(w) || [];
+    S.pool = need.map(c => mkTile(c, CON_BASE.indexOf(c) >= 0 ? 'con' : 'vow', 'pool'));
+    if (candidates(1).length) break;   /* 새 낱말이 하나도 안 나오는 제시어는 다시 뽑는다 */
+  }
+}
+
+/* ================= [16] 낱말·문장 탭 ================= */
+function renderDictPanel() {
+  const sel = $('#dictTopic');
+  if (!sel.options.length) {
+    sel.innerHTML = '<option value="">주제를 고르세요</option>' + TOPICS.map(t => '<option value="' + t + '">' + t + '</option>').join('');
+  }
+  const t = sel.value, q = $('#dictSearch').value.trim();
+  const box = $('#dictList'); box.innerHTML = '';
+  let rows = [];
+  if (q) rows = wordsContaining(q).map(w => [w, dictMean(w)]);
+  else if (t) rows = wordsByTopic(t);
+  if (!rows.length) { box.appendChild(el('div', 'slotlab', '주제를 고르거나 글자를 입력해 보세요.')); return; }
+  rows.slice(0, 80).forEach(r => {
+    const d = el('div', 'dictrow');
+    d.innerHTML = '<b>' + esc(r[0]) + '</b><span style="color:var(--ink2)">' + esc(r[1] || '') + '</span>';
+    box.appendChild(d);
+  });
+}
+function renderSentPanel() {
+  const sel = $('#sentWord');
+  const words = S ? S.accepted.slice() : [];
+  sel.innerHTML = words.length ? words.map(w => '<option value="' + esc(w) + '">' + esc(w) + '</option>').join('') : '<option value="">인정된 낱말이 아직 없습니다</option>';
+  const box = $('#sentList'); box.innerHTML = '';
+  (S ? S.sentences : []).forEach(s => {
+    const d = el('div', 'dictrow');
+    d.innerHTML = '<b>' + esc(s.w) + '</b><span>' + esc(s.t) + '</span>';
+    box.appendChild(d);
+  });
+}
+
+/* ================= [17] 교사용 설정 ================= */
+function openTeacher() {
+  const b = $('#mTeacherBody');
+  const pend = S ? S.subs.filter(s => s.status === 'pending') : [];
+  let s = '';
+  s += '<div class="row2"><div class="field"><label>난이도 (힌트 양)</label><select id="tDiff">' +
+    ['easy|쉬움 · 글자 수 + 첫 글자', 'normal|보통 · 글자 수만', 'hard|어려움 · 개수만'].map(o => { const p = o.split('|'); return '<option value="' + p[0] + '"' + (S.set.diff === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') +
+    '</select></div><div class="field"><label>점수 계산 방식</label><select id="tScore">' +
+    SCORE_OPTS.map(o => '<option value="' + o.v + '"' + (S.set.score === o.v ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div></div>';
+  s += '<div class="row2"><div class="field"><label>주제 (비우면 자유)</label><input id="tTopic" value="' + esc(S.set.topic) + '"></div>' +
+    '<div class="field"><label>남은 시간</label><div style="display:flex;gap:6px;align-items:center">' +
+    '<b style="font-size:20px" id="tLeft">' + (S.set.time ? fmtTime(S.left) : '제한 없음') + '</b>' +
+    '<button class="btn ghost sm" id="tPlus">＋1분</button><button class="btn ghost sm" id="tMinus">−1분</button>' +
+    '<button class="btn ghost sm" id="tStop">' + (S.timerId ? '일시 정지' : '시간 시작') + '</button></div></div></div>';
+  s += '<div class="field"><label>점수 직접 수정</label><div style="display:flex;flex-direction:column;gap:6px">' +
+    S.players.map((p, i) => '<div style="display:flex;gap:8px;align-items:center"><span style="width:90px;font-weight:700">' + esc(p.name) + '</span>' +
+      '<input type="number" data-psc="' + i + '" value="' + p.score + '" style="width:90px;padding:7px;border:1px solid var(--line);border-radius:8px"></div>').join('') +
+    '</div></div>';
+  s += '<div class="field"><label>정답 수동 인정 (대기 ' + pend.length + '건)</label><div id="tPend">' +
+    (pend.length ? pend.map(x => '<div class="logrow"><span class="w">' + esc(x.word) + '</span><span style="font-size:12px;color:var(--ink2)">' + esc(S.players[x.p].name) + '</span>' +
+      '<div class="bts"><button class="btn mint sm" data-ok="' + x.id + '">인정</button><button class="btn bad sm" data-no="' + x.id + '">오답</button></div></div>').join('')
+      : '<div class="slotlab">대기 중인 낱말이 없습니다.</div>') + '</div></div>';
+  s += '<div class="field"><label>효과음</label><select id="tSnd"><option value="1"' + (ST.sound ? ' selected' : '') + '>사용</option><option value="0"' + (!ST.sound ? ' selected' : '') + '>끄기</option></select></div>';
+  s += '<div class="field"><label>타일 구성 수정 <span class="tag check">낱개 수 확인 필요</span></label>' +
+    '<textarea id="tDistC" rows="2">' + Object.keys(ST.dist.con).map(k => k + ':' + ST.dist.con[k]).join(', ') + '</textarea>' +
+    '<textarea id="tDistV" rows="2" style="margin-top:6px">' + Object.keys(ST.dist.vow).map(k => k + ':' + ST.dist.vow[k]).join(', ') + '</textarea>' +
+    '<div class="slotlab">위: 자음, 아래: 모음 · 저장하면 다음 게임부터 적용됩니다.</div></div>';
+  s += '<div class="field"><label>규칙서 내용 직접 입력</label><textarea id="tNote" rows="4">' + esc(ST.note || '') + '</textarea></div>';
+  s += '<button class="btn" id="tSave">설정 저장</button>';
+  b.innerHTML = s;
+  $('#tPlus').onclick = () => { S.set.time = (S.set.time || 0) + 60; S.left += 60; if (!S.timerId) startTimer(); $('#tLeft').textContent = fmtTime(S.left); };
+  $('#tMinus').onclick = () => { S.left = Math.max(5, S.left - 60); $('#tLeft').textContent = fmtTime(S.left); };
+  $('#tStop').onclick = () => { if (S.timerId) { clearInterval(S.timerId); S.timerId = null; toast('시간을 멈췄습니다.', 'warn'); } else { startTimer(); toast('시간을 다시 시작했습니다.', 'good'); } openTeacher(); };
+  $('#tSave').onclick = () => {
+    S.set.diff = $('#tDiff').value; S.set.score = $('#tScore').value; S.set.topic = $('#tTopic').value.trim();
+    ST.sound = $('#tSnd').value === '1'; ST.note = $('#tNote').value.trim();
+    $$('[data-psc]').forEach(i => { S.players[+i.dataset.psc].score = parseInt(i.value, 10) || 0; });
+    const parse = (txt) => { const o = {}; txt.split(',').forEach(p => { const kv = p.split(':'); const k = (kv[0] || '').trim(), v = parseInt(kv[1], 10); if (k && v > 0) o[k] = v; }); return o; };
+    const c = parse($('#tDistC').value), v = parse($('#tDistV').value);
+    if (Object.keys(c).length && Object.keys(v).length) { ST.dist = { con: c, vow: v }; }
+    saveST(); renderAll(); toast('설정을 저장했습니다.', 'good'); closeModal('mTeacher');
+  };
+  $$('[data-ok]', b).forEach(x => x.onclick = () => { judgeSub(x.dataset.ok, true); openTeacher(); });
+  $$('[data-no]', b).forEach(x => x.onclick = () => { judgeSub(x.dataset.no, false); openTeacher(); });
+  openModal('mTeacher');
+}
+function judgeSub(id, ok) {
+  const s = S.subs.find(x => x.id === id); if (!s || s.status !== 'pending') return;
+  if (ok) {
+    s.status = 'ok'; s.pts = calcPoints(s.len, s.tiles); SESSION_OK[s.word] = 1;
+    S.players[s.p].score += s.pts; S.players[s.p].words.push(s.word); S.accepted.push(s.word);
+    Snd.ok(); toast('"' + s.word + '" 정답 인정 · +' + s.pts + '점', 'good');
+  } else { s.status = 'no'; s.note = '교사가 오답으로 처리'; toast('"' + s.word + '" 오답 처리', 'bad'); }
+  renderAll();
+}
+
+/* ================= [18] 결과 ================= */
+function renderResult(why) {
+  $('#resMode').textContent = S.mode.name;
+  const rank = S.players.map((p, i) => ({ p: p, i: i })).sort((a, b) => b.p.score - a.p.score);
+  let s = '<div class="notice" style="margin-bottom:10px">' + esc(why) + '</div><table class="tb"><tr><th>순위</th><th>참가자</th><th>점수</th><th>인정된 낱말</th><th>남은 타일</th></tr>';
+  rank.forEach((r, k) => {
+    s += '<tr><td>' + (k + 1) + '</td><td>' + esc(r.p.name) + '</td><td class="n">' + r.p.score + '</td><td class="n">' + r.p.words.length + '</td><td class="n">' + (S.hands[r.i] ? S.hands[r.i].length : 0) + '</td></tr>';
+  });
+  s += '</table>';
+  if (S.set.score === 'manual') s += '<div class="slotlab" style="margin-top:8px">이 게임은 규칙이 확인되지 않아 점수를 자동 계산하지 않았습니다. 교사가 입력한 점수입니다.</div>';
+  $('#resTable').innerHTML = s;
+  let w = '<table class="tb"><tr><th>낱말</th><th>만든 사람</th><th>점수</th><th>뜻</th></tr>';
+  const rows = S.subs.slice().reverse().filter(x => x.status === 'ok');
+  if (!rows.length) w += '<tr><td colspan="4">인정된 낱말이 없습니다.</td></tr>';
+  rows.forEach(x => { w += '<tr><td><b>' + esc(x.word) + '</b></td><td>' + esc(S.players[x.p].name) + '</td><td class="n">' + x.pts + '</td><td>' + esc(dictMean(x.word) || '-') + '</td></tr>'; });
+  w += '</table>';
+  const pend = S.subs.filter(x => x.status === 'pending');
+  if (pend.length) w += '<div class="notice" style="margin-top:10px">교사 확인을 기다리는 낱말: ' + pend.map(x => esc(x.word)).join(', ') + '</div>';
+  if (S.sentences.length) {
+    w += '<h4 style="margin:14px 0 6px">낱말로 만든 문장</h4><table class="tb"><tr><th>낱말</th><th>문장</th></tr>' +
+      S.sentences.map(x => '<tr><td><b>' + esc(x.w) + '</b></td><td>' + esc(x.t) + '</td></tr>').join('') + '</table>';
+  }
+  $('#resWords').innerHTML = w;
+}
+function resultText() {
+  const rank = S.players.map(p => p).sort((a, b) => b.score - a.score);
+  let s = '[라온 국어 놀이터] ' + S.mode.name + '\n';
+  rank.forEach((p, i) => s += (i + 1) + '위 ' + p.name + ' ' + p.score + '점 (' + p.words.join(', ') + ')\n');
+  return s;
+}
+
+/* ================= [19] 조작 연결 ================= */
+let drag = null, lastDrag = 0;
+function removeFromPad(tile) {
+  for (const b of S.blocks) for (const s of ['cho', 'jung', 'jong']) {
+    const i = b[s].findIndex(t => t.id === tile.id);
+    if (i >= 0) { b[s].splice(i, 1); tile.placed = false; return true; }
+  }
+  return false;
+}
+function rotateTile(id) {
+  const t = findTile(id); if (!t) return;
+  const g = FACE_OF[t.base]; if (g.length < 2) return;
+  t.face = g[(g.indexOf(t.face) + 1) % g.length];
+  Snd.place(); renderHand(); renderPad();
+}
+function setTarget(bi, slot) {
+  if (S.target && S.target.bi === bi && S.target.slot === slot) S.target = null;
+  else S.target = { bi: bi, slot: slot };
+  renderPad();
+}
+function bindAll() {
+  /* 홈 */
+  $('#btnHomeTiles').onclick = () => {
+    $('#mRulesTitle').textContent = '자음·모음 타일 구성';
+    let s = '<div class="notice" style="margin-bottom:10px"><b>글자별 낱개 수는 규칙 확인 필요</b> · 교사용 설정에서 수정할 수 있습니다. 돌려 쓰기는 확인된 규칙입니다.</div>';
+    s += '<table class="tb"><tr><th>자음 타일</th><th>개수</th><th>모음 타일</th><th>개수</th></tr>';
+    const ck = Object.keys(ST.dist.con), vk = Object.keys(ST.dist.vow);
+    for (let i = 0; i < Math.max(ck.length, vk.length); i++) {
+      s += '<tr><td>' + (ck[i] || '') + '</td><td class="n">' + (ck[i] ? ST.dist.con[ck[i]] : '') + '</td>' +
+        '<td>' + (vk[i] || '') + '</td><td class="n">' + (vk[i] ? ST.dist.vow[vk[i]] : '') + '</td></tr>';
+    }
+    const sum = o => Object.keys(o).reduce((a, k) => a + o[k], 0);
+    s += '<tr><th>자음 합계</th><th class="n">' + sum(ST.dist.con) + '</th><th>모음 합계</th><th class="n">' + sum(ST.dist.vow) + '</th></tr></table>';
+    s += '<h4 style="margin:14px 0 6px">돌려 쓰기 (확인된 규칙)</h4><ul class="rule-list"><li>ㄱ ↔ ㄴ</li><li>ㅏ ↔ ㅓ ↔ ㅗ ↔ ㅜ</li><li>ㅑ ↔ ㅕ ↔ ㅛ ↔ ㅠ</li><li>ㅣ ↔ ㅡ</li></ul>';
+    s += '<h4 style="margin:14px 0 6px">겹쳐 만드는 글자</h4><div style="font-size:14px">ㄱ+ㄱ=ㄲ · ㄷ+ㄷ=ㄸ · ㅂ+ㅂ=ㅃ · ㅅ+ㅅ=ㅆ · ㅈ+ㅈ=ㅉ · ㅏ+ㅣ=ㅐ · ㅓ+ㅣ=ㅔ · ㅗ+ㅏ=ㅘ · ㅜ+ㅓ=ㅝ · ㅗ+ㅣ=ㅚ · ㅡ+ㅣ=ㅢ · ㄹ+ㄱ=ㄺ · ㄴ+ㅈ=ㄵ · ㅂ+ㅅ=ㅄ 등</div>';
+    $('#mRulesBody').innerHTML = s; openModal('mRules');
+  };
+  $('#btnHomeHow').onclick = () => {
+    $('#mRulesTitle').textContent = '조작 방법';
+    $('#mRulesBody').innerHTML = '<ul class="rule-list" style="font-size:15px">' +
+      '<li><b>빈칸을 먼저 누르고</b> 타일을 누르면 그 자리에 들어갑니다. (첫소리 / 가운뎃소리 / 받침)</li>' +
+      '<li>타일을 <b>끌어다 놓아도</b> 됩니다. 태블릿·스마트보드에서 손가락으로도 됩니다.</li>' +
+      '<li>놓은 타일을 누르면 되돌아옵니다. "다시 놓기"는 전부 되돌립니다.</li>' +
+      '<li>⟳ 를 누르면 타일을 돌려 다른 글자로 쓸 수 있습니다.</li>' +
+      '<li>같은 칸에 두 글자를 겹치면 ㄲ·ㅘ·ㄺ 같은 겹글자가 됩니다.</li>' +
+      '<li>사전에 없는 낱말은 오답이 아니라 <b>교사 확인 대기</b>가 되고, 기록 탭에서 인정할 수 있습니다.</li></ul>';
+    openModal('mRules');
+  };
+  /* 설정 */
+  $('#btnSetupBack').onclick = () => showScreen('screen-home');
+  $('#btnSetupStart').onclick = startFromSetup;
+  /* 게임 상단 */
+  $('#btnRulesM').onclick = () => { $('#mRulesTitle').textContent = S.mode.name + ' 규칙'; $('#mRulesBody').innerHTML = ruleHtml(S.mode); openModal('mRules'); };
+  $('#btnTeacher').onclick = openTeacher;
+  $('#btnEnd').onclick = () => { if (confirm('게임을 끝내고 결과를 볼까요?')) endGame('교사가 게임을 종료했습니다.'); };
+  $('#btnTRestart').onclick = () => { closeModal('mTeacher'); startGame(S.baseKey, S.variant, S.set); toast('게임을 다시 시작했습니다.', 'good'); };
+  /* 조작 버튼 */
+  $('#btnSubmit').onclick = submitWord;
+  $('#btnReset').onclick = resetPad;
+  $('#btnHint').onclick = showHint;
+  $('#btnDraw').onclick = drawThree;
+  $('#btnPass').onclick = () => { resetPad(); nextTurn(); };
+  $('#btnFinish').onclick = () => endGame('게임을 마쳤습니다.');
+  /* 탭 */
+  $$('#tabs button').forEach(b => b.onclick = () => {
+    $$('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    ['rule', 'player', 'log', 'dict', 'sent'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    if (b.dataset.tab === 'dict') renderDictPanel();
+    if (b.dataset.tab === 'sent') renderSentPanel();
+  });
+  /* 조합판 */
+  $('#wordpad').addEventListener('click', e => {
+    if (Date.now() - lastDrag < 220) return;
+    const del = e.target.closest('.del'); if (del) return delBlock(+del.dataset.bi);
+    const add = e.target.closest('.addsyl'); if (add) return addBlock();
+    const tl = e.target.closest('.tile'); if (tl && tl.dataset.tid) return removeTileById(tl.dataset.tid);
+    const sl = e.target.closest('.slot'); if (sl) return setTarget(+sl.dataset.bi, sl.dataset.slot);
+  });
+  const trayClick = e => {
+    if (Date.now() - lastDrag < 220) return;
+    const r = e.target.closest('.rot'); if (r) return rotateTile(r.dataset.tid);
+    const t = e.target.closest('.tile'); if (!t || !t.dataset.tid) return;
+    const tile = findTile(t.dataset.tid); if (tile && !tile.placed) placeTile(tile);
+  };
+  $('#handTray').addEventListener('click', trayClick);
+  $('#poolTray').addEventListener('click', trayClick);
+  /* 점수 ± */
+  $('#playerList').addEventListener('click', e => {
+    const b = e.target.closest('[data-sc]'); if (!b) return;
+    S.players[+b.dataset.sc].score += (+b.dataset.d);
+    renderPlayers(); renderTop();
+  });
+  /* 기록 인정/오답 */
+  $('#logList').addEventListener('click', e => {
+    const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]');
+    if (ok) judgeSub(ok.dataset.ok, true);
+    if (no) judgeSub(no.dataset.no, false);
+  });
+  /* 제출자 선택 */
+  $('#curPlayerSel').onchange = e => { S.cur = +e.target.value; resetPad(); renderAll(); };
+  /* 낱말/문장 탭 */
+  $('#dictTopic').onchange = renderDictPanel;
+  $('#dictSearch').oninput = renderDictPanel;
+  $('#btnSentSave').onclick = () => {
+    const w = $('#sentWord').value, t = $('#sentText').value.trim();
+    if (!w) return toast('먼저 낱말을 인정받아야 합니다.', 'warn');
+    if (!t) return toast('문장을 써 주세요.', 'warn');
+    S.sentences.push({ w: w, t: t }); $('#sentText').value = '';
+    Snd.ok(); toast('문장을 저장했습니다.', 'good'); renderSentPanel();
+  };
+  /* 결과 */
+  $('#btnResCopy').onclick = () => {
+    const t = resultText();
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('결과를 복사했습니다.', 'good'), () => toast('복사할 수 없습니다.', 'bad'));
+    else toast('복사를 지원하지 않는 환경입니다.', 'warn');
+  };
+  $('#btnResPrint').onclick = () => window.print();
+  $('#btnResAgain').onclick = () => startGame(S.baseKey, S.variant, S.set);
+  $('#btnResHome').onclick = () => { showScreen('screen-home'); renderHome(); };
+  /* 모달 닫기 */
+  $$('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); }));
+  /* 끌기 */
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest ? e.target.closest('.tile') : null;
+    if (!t || !t.dataset.tid || e.target.closest('.rot')) return;
+    const tile = findTile(t.dataset.tid);
+    if (!tile) return;
+    const inPad = !!t.closest('.slot');
+    if (!inPad && tile.placed) return;
+    drag = { id: tile.id, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, pad: inPad };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.moved && (dx * dx + dy * dy) < 64) return;
+    if (!drag.moved) {
+      const tile = findTile(drag.id); if (!tile) { drag = null; return; }
+      drag.moved = true;
+      const g = el('div', 'tile ghost ' + tile.type, tile.face);
+      document.body.appendChild(g); drag.ghost = g;
+    }
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    $$('.slot.over').forEach(s => s.classList.remove('over'));
+    const u = document.elementFromPoint(e.clientX, e.clientY);
+    const s = u && u.closest ? u.closest('.slot') : null; if (s) s.classList.add('over');
+    e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    $$('.slot.over').forEach(s => s.classList.remove('over'));
+    if (d.ghost) d.ghost.remove();
+    if (!d.moved) return;
+    lastDrag = Date.now();
+    const tile = findTile(d.id); if (!tile) return;
+    const u = document.elementFromPoint(e.clientX, e.clientY);
+    const slot = u && u.closest ? u.closest('.slot') : null;
+    if (slot) {
+      const bi = +slot.dataset.bi, sl = slot.dataset.slot;
+      if (d.pad) {
+        if (!canPlace(tile, bi, sl) && FACE_OF[tile.base].length < 2) { Snd.no(); return toast('그 자리에는 놓을 수 없습니다.', 'bad'); }
+        removeFromPad(tile); placeTile(tile, bi, sl, true);
+      } else placeTile(tile, bi, sl);
+    } else if (d.pad && u && u.closest && (u.closest('#handTray') || u.closest('#poolBox'))) {
+      removeTileById(tile.id);
+    }
+  });
+  /* 단축키 */
+  document.addEventListener('keydown', e => {
+    if (!S || !S.running) return;
+    const tagn = (document.activeElement && document.activeElement.tagName) || '';
+    if (tagn === 'INPUT' || tagn === 'TEXTAREA') return;
+    if (e.key === 'Enter') { e.preventDefault(); submitWord(); }
+    if (e.key === 'Escape') resetPad();
+  });
+}
+
+/* ================= [20] 시작 ================= */
+function init() {
+  loadST();
+  $('#topicList').innerHTML = TOPICS.map(t => '<option value="' + t + '">').join('');
+  renderHome();
+  bindAll();
+  renderDictPanel();
+}
+init();
+</script>
+</body>
+</html>
